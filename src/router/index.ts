@@ -1,0 +1,36 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import DorksenseHome from '@/views/DorksenseHome.vue'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/',
+      name: 'dorksense',
+      component: DorksenseHome,
+      meta: { title: 'dorksense' },
+    },
+    {
+      path: '/circuit',
+      name: 'circuit',
+      component: () => import('@/views/CircuitLabView.vue'),
+      meta: { title: 'dorksense // CIRCUIT LAB' },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
+  ],
+  scrollBehavior(to) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
+    return { top: 0 }
+  },
+})
+
+router.afterEach((to) => {
+  document.title = String(to.meta.title || 'dorksense')
+})
+
+export default router

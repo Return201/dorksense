@@ -1,0 +1,236 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f5f2e8;
+  --color-paper-warm: #ede8d5;
+  --color-ink: #0b0b0d;
+  --color-acid: #d8ff00;
+  --color-vermilion: #ff3d00;
+  --color-cobalt: #1b4dff;
+  --color-mint: #00f0a8;
+  --color-gold: #ffe100;
+  --color-hotpink: #ff3d8b;
+
+  --font-display: 'Syne', 'Archivo Black', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+
+  button,
+  a {
+    outline-color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Signature Neo-Brutalist surface primitives */
+.brutal-box {
+  border: 3px solid var(--color-ink);
+  box-shadow: 6px 6px 0 0 var(--color-ink);
+}
+
+.brutal-box-lg {
+  border: 3px solid var(--color-ink);
+  box-shadow: 10px 10px 0 0 var(--color-ink);
+}
+
+.brutal-box-sm {
+  border: 2.5px solid var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.brutal-btn {
+  border: 3px solid var(--color-ink);
+  box-shadow: 5px 5px 0 0 var(--color-ink);
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease;
+}
+
+.brutal-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 0 var(--color-ink);
+}
+
+.brutal-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 0 var(--color-ink);
+}
+
+.brutal-card-hover {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brutal-card-hover:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 10px 10px 0 0 var(--color-ink);
+}
+
+/* Architectural textures */
+.bg-grid-paper {
+  background-image:
+    linear-gradient(to right, rgba(11, 11, 13, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 11, 13, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-halftone {
+  background-image: radial-gradient(rgba(11, 11, 13, 0.22) 1.4px, transparent 1.4px);
+  background-size: 12px 12px;
+}
+
+.bg-halftone-light {
+  background-image: radial-gradient(rgba(245, 242, 232, 0.22) 1.4px, transparent 1.4px);
+  background-size: 14px 14px;
+}
+
+.bg-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-ink),
+    var(--color-ink) 8px,
+    var(--color-acid) 8px,
+    var(--color-acid) 16px
+  );
+}
+
+/* Smooth Scroll Reveal System */
+.ds-reveal {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.985);
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.ds-reveal[data-reveal='left'] {
+  transform: translate3d(-40px, 0, 0);
+}
+
+.ds-reveal[data-reveal='right'] {
+  transform: translate3d(40px, 0, 0);
+}
+
+.ds-reveal[data-reveal='pop'] {
+  transform: translate3d(0, 20px, 0) scale(0.92) rotate(-1.5deg);
+}
+
+.ds-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+}
+
+/* Marquee keyframes */
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 24s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 28s linear infinite;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 4.2s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
+}
+
+/* Custom brutalist scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+  border-left: 3px solid var(--color-ink);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border: 2px solid var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-vermilion);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ds-reveal,
+  .ds-reveal[data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-float-slow,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}

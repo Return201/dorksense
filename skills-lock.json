@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "skills": {
+    "design-taste-frontend": {
+      "source": "./.taste-skill-extracted/taste-skill-main",
+      "sourceType": "local",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc"
+    },
+    "spreadsheet-formula-helper": {
+      "source": "composio-community/awesome-codex-skills",
+      "commit": "0930e1373789d2eda449039f7ac154b33031de89",
+      "sourceType": "github",
+      "skillPath": "spreadsheet-formula-helper/SKILL.md",
+      "computedHash": "f15ab20fbfcce8a8c1a01f2672f0fac3fad16cec7b862e90eb134ee0d45297c3"
+    }
+  }
+}
