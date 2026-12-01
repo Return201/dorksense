@@ -601,7 +601,7 @@ async function staticScan(pageUrl, fetched) {
       let text;
       try { text = await get(ref); } catch (e) {
         const msg = String(e.message || e);
-        if (msg.startsWith('TOO BIG')) out.skipped.push({ ref, why: `over 3 MB (${Math.round(Number(msg.slice(8)) / 1e5) / 10} MB)` });
+        if (/^TOO BIG/.test(msg)) out.skipped.push({ ref, why: `over 3 MB (${Math.round(Number(msg.slice(8)) / 1e5) / 10} MB)` });
         else if (/^OUT OF TIME|aborted|timeout/i.test(msg) && Date.now() - t0 >= READ_BUDGET - 600) out.skipped.push({ ref, why: 'the 20 s read ran out' });
         // a 404 on a file only the browser's request list or a new URL() guess named (a test page: ui.js builds
         // <name>/fragment.html at run time) is no probe error; a 404 on a real import is
@@ -769,7 +769,7 @@ function visualProbe(o) {
     if (!/\S/.test(n.data)) continue;
     let el = n.parentElement;
     if (!el || el.closest('script,style,noscript,template,svg,[hidden]')) continue;
-    while (el && cs(el).display.startsWith('inline') && el.parentElement) el = el.parentElement;
+    while (el && /^inline/.test(cs(el).display) && el.parentElement) el = el.parentElement;
     if (!el || seen.has(el)) continue;
     seen.add(el);
     if (!vis(el)) continue;
@@ -1385,7 +1385,7 @@ let told = new Map();
 function scan(t, o = {}) {
   const out = [], taken = [];
   const digits = (s) => String(s).replace(/\D/g, '');
-  const norm = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s.,'’\-–/()+:]/g, '');
+  const norm = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s.,'’\-–\/()+:]/g, '');
   const free = (a, b) => !taken.some(([x, y]) => a < y && b > x);
   const add = (check, at, what, key, why) => {
     const lead = what.length - what.trimStart().length; what = what.trim(); at += lead;
@@ -1401,7 +1401,7 @@ function scan(t, o = {}) {
     const s = String(raw || ''), intl = /^\s*(?:\+|00)/.test(s), c = intl ? d.replace(/^00/, '') : d;
     if (intl && !/^(1|44|61)/.test(c)) return false;
     const n = intl ? (c[0] === '1' ? c.slice(1) : '0' + c.slice(2)) : d;
-    const us = !nordic && (intl ? c[0] === '1' && /^[2-9]\d{2}55501\d\d$/.test(n) : /^[2-9]\d{2}55501\d\d$/.test(n) || (/^55501\d\d$/.test(n) && /555[.-]01\d\d/.test(s)));
+    const us = !nordic && (intl ? c[0] === '1' && /^[2-9]\d{2}55501\d\d$/.test(n) : /^[2-9]\d{2}55501\d\d$/.test(n) || (/^55501\d\d$/.test(n) && /555[.\-]01\d\d/.test(s)));
     return us // the US 555-0100 to 0199
       || /^0(?:2079460|1[1-6]\d4960|1[1-6]14960|1214960|1314960|1414960|1514960|1614960|2896496|2920180|1632960|7700900|8081570|9098790|3069990)\d+$/.test(n) // Ofcom's drama numbers
       || /^04915(?:70|71|72)\d{3}$/.test(n) || /^0[2378](?:5550|7010)\d{4}$/.test(n); // Australia's fiction numbers
@@ -1430,7 +1430,7 @@ function scan(t, o = {}) {
   // quoted is what was found in it (the pair, the number, the street), and the link's host is named after it
   if (o.href) {
     const h = String(t).trim();
-    const inLink = ', in a link (' + ((h.match(/^https?:\/\/([^/?#]+)/i) || [])[1] || h.replace(/[?#].*$/, '').slice(0, 40)) + ')';
+    const inLink = ', in a link (' + ((h.match(/^https?:\/\/([^\/?#]+)/i) || [])[1] || h.replace(/[?#].*$/, '').slice(0, 40)) + ')';
     let m;
     if ((m = h.match(/^(?:tel|sms|callto|facetime(?:-audio)?):\s*(.+)$/i)) || (m = h.match(/^https?:\/\/(?:wa\.me|api\.whatsapp\.com\/send\/?\?phone=)\/?(\+?\d[\d%-]{6,})/i))) {
       const wa = /^https?:/i.test(h);
@@ -1459,14 +1459,14 @@ function scan(t, o = {}) {
 
   // ---- printed text
   // a company register, VAT, tax or bank number with its label, and an EU VAT id written alone
-  const REG = /(?<![\p{L}\d])(HRB|HRA|Amtsgericht\s+\p{Lu}[\p{L}-]+,?\s*(?:HRB|HRA)?|Handelsregister(?:nummer)?|Registernummer|Registergericht\s+\p{Lu}[\p{L}-]+,?\s*(?:HRB|HRA)?|USt\.?\s?-?\s?Id(?:\.?\s?-?\s?Nr)?\.?|Umsatzsteuer-?(?:Identifikationsnummer|ID)|UID(?:-Nr\.?)?|VAT(?:\s?(?:ID|Id|No\.?|no\.?|number|Number|Reg(?:istration)?\.?(?:\s?No\.?)?))?|TVA(?:\s?intracommunautaire)?|N°\s?TVA|MwSt\.?-?Nr\.?|IVA|P\.?\s?IVA|Partita\s+IVA|BTW(?:-?nummer)?|Momsnr\.?|MVA|Steuer-?Nr\.?|Steuernummer|St\.?-?Nr\.?|Tax\s?(?:ID|Id|No\.?|number|Number)|TIN|EIN|ABN|ACN|NIF|NIPC|CIF|SIRET|SIREN|RCS(?:\s+\p{Lu}\p{L}+)?|KvK(?:-?nummer)?|CVR(?:-?nr\.?)?|Org\.?\s?-?nr\.?|Organisasjonsnummer|Organisationsnummer|Y-tunnus|Kennitala|Company\s+(?:No\.?|Number|number|Reg(?:istration)?\.?\s?(?:No\.?|Number|number))|Registered\s+(?:in\s+\p{Lu}\p{L}+(?:\s+and\s+\p{Lu}\p{L}+)?\s+)?(?:under\s+)?(?:No\.?|Number|number|no\.?)|Companies\s+House(?:\s+No\.?)?|Firmenbuch(?:nummer)?|FN|ZVR(?:-Zahl)?|UEN|CRN|IBAN)\s*[:#.]?\s*(?:No\.?|Nr\.?|n°)?\s*([A-Z]{0,4}[\s-]?\d[\d\s./-]{2,}\d(?:\s?[A-Z]{1,3}(?![\p{L}]))?)/gdu;
+  const REG = /(?<![\p{L}\d])(HRB|HRA|Amtsgericht\s+\p{Lu}[\p{L}-]+,?\s*(?:HRB|HRA)?|Handelsregister(?:nummer)?|Registernummer|Registergericht\s+\p{Lu}[\p{L}-]+,?\s*(?:HRB|HRA)?|USt\.?\s?-?\s?Id(?:\.?\s?-?\s?Nr)?\.?|Umsatzsteuer-?(?:Identifikationsnummer|ID)|UID(?:-Nr\.?)?|VAT(?:\s?(?:ID|Id|No\.?|no\.?|number|Number|Reg(?:istration)?\.?(?:\s?No\.?)?))?|TVA(?:\s?intracommunautaire)?|N°\s?TVA|MwSt\.?-?Nr\.?|IVA|P\.?\s?IVA|Partita\s+IVA|BTW(?:-?nummer)?|Momsnr\.?|MVA|Steuer-?Nr\.?|Steuernummer|St\.?-?Nr\.?|Tax\s?(?:ID|Id|No\.?|number|Number)|TIN|EIN|ABN|ACN|NIF|NIPC|CIF|SIRET|SIREN|RCS(?:\s+\p{Lu}\p{L}+)?|KvK(?:-?nummer)?|CVR(?:-?nr\.?)?|Org\.?\s?-?nr\.?|Organisasjonsnummer|Organisationsnummer|Y-tunnus|Kennitala|Company\s+(?:No\.?|Number|number|Reg(?:istration)?\.?\s?(?:No\.?|Number|number))|Registered\s+(?:in\s+\p{Lu}\p{L}+(?:\s+and\s+\p{Lu}\p{L}+)?\s+)?(?:under\s+)?(?:No\.?|Number|number|no\.?)|Companies\s+House(?:\s+No\.?)?|Firmenbuch(?:nummer)?|FN|ZVR(?:-Zahl)?|UEN|CRN|IBAN)\s*[:#.]?\s*(?:No\.?|Nr\.?|n°)?\s*([A-Z]{0,4}[\s-]?\d[\d\s.\/-]{2,}\d(?:\s?[A-Z]{1,3}(?![\p{L}]))?)/gdu;
   for (const m of t.matchAll(REG)) { const n = digits(m[2]); if (n.length >= (/^HR[AB]|^Amtsgericht|^Registergericht/.test(m[1]) ? 3 : 6) && !/^(19|20)\d\d$/.test(n)) add('company-number', m.index, m[0], n, /IBAN/.test(m[1]) ? 'a bank account (IBAN)' : /VAT|TVA|MwSt|IVA|BTW|Moms|MVA|USt|Umsatz|UID/i.test(m[1]) ? 'a VAT number' : /Steuer|St\.?-?Nr|Tax|TIN|EIN|NIF|NIPC|CIF/i.test(m[1]) ? 'a tax number' : 'a company register number'); }
   const VAT = /(?<![\p{L}\d])(?:ATU\d{8}|BE0\d{9}|DE\d{9}|DK\d{8}|FI\d{8}|FR[0-9A-HJ-NP-Z]{2}\d{9}|GB\d{9}(?:\d{3})?|IE\d{7}[A-W][A-IW]?|IT\d{11}|NL\d{9}B\d{2}|PT\d{9}|SE\d{10}01|ES[A-Z\d]\d{7}[A-Z\d]|LU\d{8}|PL\d{10}|CHE-?\d{3}\.\d{3}\.\d{3}(?:\s?(?:MWST|TVA|IVA))?|NO\d{9}MVA)(?![\p{L}\d])/gu;
   for (const m of t.matchAll(VAT)) add('company-number', m.index, m[0], digits(m[0]), 'a VAT number');
 
   // map coordinates: a decimal pair, degrees with minutes or two places, a lat/lng label
   for (const m of t.matchAll(/(?<![\d.,\w€$£])([-+−]?\d{1,2}\.\d{4,})°?\s*[NS]?\s*,\s*([-+−]?\d{1,3}\.\d{4,})°?\s*[EWO]?(?!\d|\.\d)/g)) if (ll(m[1], m[2])) add('coordinates', m.index, m[0], norm(m[1].slice(0, 6) + m[2].slice(0, 6)), 'map coordinates');
-  for (const m of t.matchAll(/(?<![\d.])(\d{1,2}(?:[.,](\d+))?)\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*(?:\d{1,2}(?:[.,]\d+)?\s*(?:["″”]|'')\s*)?)?([NS])[\s,;/]*(\d{1,3}(?:[.,](\d+))?)\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*(?:\d{1,2}(?:[.,]\d+)?\s*(?:["″”]|'')\s*)?)?([EWO])(?![\p{L}])/gu)) {
+  for (const m of t.matchAll(/(?<![\d.])(\d{1,2}(?:[.,](\d+))?)\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*(?:\d{1,2}(?:[.,]\d+)?\s*(?:["″”]|'')\s*)?)?([NS])[\s,;\/]*(\d{1,3}(?:[.,](\d+))?)\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*(?:\d{1,2}(?:[.,]\d+)?\s*(?:["″”]|'')\s*)?)?([EWO])(?![\p{L}])/gu)) {
     if ((m[3] && m[7]) || ((m[2] || '').length >= 2 && (m[6] || '').length >= 2)) add('coordinates', m.index, m[0], norm(m[0]), 'map coordinates');
   }
   for (const m of t.matchAll(/\b(?:lat(?:itude)?|lng|lon(?:gitude)?)\s*[:=]?\s*[-+]?\d{1,3}\.\d{3,}/gi)) add('coordinates', m.index, m[0], norm(m[0]), 'map coordinates');
@@ -1479,12 +1479,12 @@ function scan(t, o = {}) {
   // a Nordic label: 5xx xxxx after it is a real Icelandic line, not the US 555-01xx
   const nordic = (at) => /(?:^|[^\p{L}])(?:sími|simi|símanúmer|puh|puhelin|tlf|tlfn)\.?\s*[:.]?\s*$/iu.test(before(at));
   const notNumber = (m) => CUR.test(before(m.index, 6)) || UNIT.test(t.slice(m.index + m[0].length)) || (!labelled(m.index) && /(?:ISBN|ISSN|EAN|GTIN|SKU|Art\.?|Nr\.?|No\.?|Order|Invoice|Ref\.?|ID|Kunden|Rechnung|#)\s*[:.]?\s*$/i.test(before(m.index, 14)))
-    || /^\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}$/.test(m[0].trim()) || /^\d{1,2}[.:]\d{2}(?:\s?[-–]\s?\d{1,2}[.:]\d{2})?$/.test(m[0].trim());
+    || /^\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}$/.test(m[0].trim()) || /^\d{1,2}[.:]\d{2}(?:\s?[-–]\s?\d{1,2}[.:]\d{2})?$/.test(m[0].trim());
   const phone = (m, d, why) => { if (!notNumber(m) && dialable(d, m[0], nordic(m.index))) add('phone-number', m.index, m[0], d, why); };
-  for (const m of t.matchAll(/(?<![\w+\d])(?:\+|00)\s?\(?[1-9]\d{0,2}\)?(?:[\s.\-/]?\(?\d{1,5}\)?){2,6}(?!\d)/g)) { const d = digits(m[0]).replace(/^00/, ''); if (d.length >= 8 && (m[0].trim()[0] === '+' || d.length >= 10) && !/^\+\d{1,3}(?:[\s.]\d{3})+$/.test(m[0].trim())) phone(m, d, 'a phone number in international format'); } // (+12 000 000 downloads is a count)
-  for (const m of t.matchAll(/(?<![\w\d])(?:\+?1[\s.-])?(?:\([2-9]\d{2}\)\s?|[2-9]\d{2}[.-])[2-9]\d{2}[.-]\d{4}(?![\d\w])/g)) phone(m, digits(m[0]), 'a US phone number');
-  for (const m of t.matchAll(/(?<![\w\d.,+/-])(?:\(0\d{1,4}\)\s?|0\d{1,4}(?:\s?\/\s?|[\s.-]))\d{2,8}(?:[\s.-]\d{2,8}){0,3}(?![\d\w]|[.,]\d)/g)) { const d = digits(m[0]); if (d.length >= 9 && d.length <= 12) phone(m, d, 'a phone number with its area code'); }
-  for (const m of t.matchAll(/(?<![\w\d.,+/-])\(?\d{2,4}\)?(?:[\s.-]?\d{2,4}){1,4}(?![\d\w]|[.,]\d)/g)) { const d = digits(m[0]); if (d.length >= 7 && d.length <= 13 && labelled(m.index)) phone(m, d, 'a phone number after its label'); }
+  for (const m of t.matchAll(/(?<![\w+\d])(?:\+|00)\s?\(?[1-9]\d{0,2}\)?(?:[\s.\-\/]?\(?\d{1,5}\)?){2,6}(?!\d)/g)) { const d = digits(m[0]).replace(/^00/, ''); if (d.length >= 8 && (m[0].trim()[0] === '+' || d.length >= 10) && !/^\+\d{1,3}(?:[\s.]\d{3})+$/.test(m[0].trim())) phone(m, d, 'a phone number in international format'); } // (+12 000 000 downloads is a count)
+  for (const m of t.matchAll(/(?<![\w\d])(?:\+?1[\s.\-])?(?:\([2-9]\d{2}\)\s?|[2-9]\d{2}[.\-])[2-9]\d{2}[.\-]\d{4}(?![\d\w])/g)) phone(m, digits(m[0]), 'a US phone number');
+  for (const m of t.matchAll(/(?<![\w\d.,+\/-])(?:\(0\d{1,4}\)\s?|0\d{1,4}(?:\s?\/\s?|[\s.\-]))\d{2,8}(?:[\s.\-]\d{2,8}){0,3}(?![\d\w]|[.,]\d)/g)) { const d = digits(m[0]); if (d.length >= 9 && d.length <= 12) phone(m, d, 'a phone number with its area code'); }
+  for (const m of t.matchAll(/(?<![\w\d.,+\/-])\(?\d{2,4}\)?(?:[\s.\-]?\d{2,4}){1,4}(?![\d\w]|[.,]\d)/g)) { const d = digits(m[0]); if (d.length >= 7 && d.length <= 13 && labelled(m.index)) phone(m, d, 'a phone number after its label'); }
 
   // a street with its house number: the number after the name (Germanic, Nordic, Dutch, Romance) or before it
   // (English, French); never a year, a unit or a range of minutes after it
@@ -1549,7 +1549,7 @@ function scan(t, o = {}) {
   for (const m of t.matchAll(/(?<![A-Za-z])(?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\s+\d{5}(?:-\d{4})?(?!\d)/g)) add('postcode', m.index, m[0], norm(m[0]), 'a US state and ZIP code');
   // in a mock (an invoice, a dashboard) or a stat and spec row (2400 Lumen, 4000 Bookings, 2026-041 Draft) a bare number
   // needs an address beside it, and a round figure (4000, 12000) is a count before it is a postcode
-  const ctx = o.addr || hasStreet || bareStreet, soft = !!(o.mock || o.stat), round = (code) => code.endsWith('00');
+  const ctx = o.addr || hasStreet || bareStreet, soft = !!(o.mock || o.stat), round = (code) => /00$/.test(code);
   // PT 1100-148 Lisboa, SE 111 22 Stockholm, NL 1015 CJ Amsterdam
   for (const m of t.matchAll(new RegExp(String.raw`${LB}(\d{4}-\d{3})(?!\d)(?:[ \t\u00a0]+${TOWN})?`, 'gu'))) {
     if (yearish(m[1].slice(0, 4)) && !(o.addr || hasStreet)) continue; // 2026-041: a year and a serial, an invoice or a ticket
@@ -1669,7 +1669,7 @@ function probe(scan) {
     // button puts on the clipboard
     for (const e of r.querySelectorAll('[alt], [aria-label], [title], [placeholder], [data-copy], [data-clipboard-text]')) {
       if (/^(HTML|HEAD|TITLE|LINK|META|SCRIPT|STYLE)$/.test(e.tagName)) continue;
-      for (const at of ['alt', 'aria-label', 'title', 'placeholder', 'data-copy', 'data-clipboard-text']) { const v = e.getAttribute(at); if (v && /\d/.test(v)) push(scan(v, ctxOf(e)), frame || e, { where: at.startsWith('data-') ? 'in the text its copy button gives' : `in its ${at}` }, boxOf(e, frame)); }
+      for (const at of ['alt', 'aria-label', 'title', 'placeholder', 'data-copy', 'data-clipboard-text']) { const v = e.getAttribute(at); if (v && /\d/.test(v)) push(scan(v, ctxOf(e)), frame || e, { where: /^data-/.test(at) ? 'in the text its copy button gives' : `in its ${at}` }, boxOf(e, frame)); }
     }
     // links and frames, shown or not (a hidden tel: link is still on the page)
     for (const e of r.querySelectorAll('a[href], area[href], iframe[src]')) {
@@ -1697,7 +1697,7 @@ async function run(ctx) {
   for (const [k, v] of told) if (v.width === ctx.width) told.delete(k); // (this width runs again: what it told is told again)
   const list = (await ctx.safe('address', () => ctx.tab.eval(`(${probe.toString()})(${scan.toString()})`, 60000))) || [];
   // what the brief gives passes: --address-allow "Weserstraße 58|+354 555 0142" (matched without spaces or marks)
-  const flat = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s.,'’\-–/()+:]/g, '');
+  const flat = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s.,'’\-–\/()+:]/g, '');
   const allow = String(ctx.flags['address-allow'] || '').split('|').map(flat).filter((x) => x.length >= 3);
   const given = (x) => allow.some((a) => { const w = flat(x.what), k = flat(x.key.split(':').slice(1).join(':')); const d = x.what.replace(/\D/g, ''); return (w && a.includes(w)) || (k.length >= 3 && a.includes(k)) || (x.check === 'phone-number' && d.length >= 7 && a.replace(/\D/g, '').endsWith(d.slice(-7))); });
   // one finding per contact (the same address printed in the footer and on the map is told once, the others named),
@@ -2930,7 +2930,7 @@ function measure(opt) {
     const mOff = [], oOff = [], pOff = [], eOff = [];
     // a line of text starts at its block's top when the block trims its leading (text-box: trim-start cap: the h1's
     // capitals on the picture's top line, heroes.json) or sets it under 1: the glyph box above that is no content
-    const blockOf = (el) => { let e = el; while (e && e !== body && cs(e).display.startsWith('inline')) e = e.parentElement; return e; };
+    const blockOf = (el) => { let e = el; while (e && e !== body && /^inline/.test(cs(e).display)) e = e.parentElement; return e; };
     const topOf = (b) => { if (b.kind !== 'text') return b.r.t; const bt = rectOf(blockOf(b.el)).t; return bt > b.r.t && bt < b.r.b ? bt : b.r.t; };
     // a column that holds no measured box (a picture column of aria-hidden stills) is measured by its own box
     const ownBox = (col) => { const r = rectOf(col); return wd(r) >= 48 && ht(r) >= 48 ? r : null; };
@@ -3027,7 +3027,7 @@ async function expandAll() {
     }
     prev = now;
   };
-  document.addEventListener('click', (e) => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a && !a.getAttribute('href').startsWith('#')) e.preventDefault(); }, true);
+  document.addEventListener('click', (e) => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault(); }, true);
   document.addEventListener('submit', (e) => e.preventDefault(), true);
   let opened = 0, clicked = 0;
   for (const d of [...root.querySelectorAll('details')]) if (!d.open) { d.open = true; opened++; check(d.querySelector('summary') || d); }
@@ -5052,7 +5052,7 @@ function lib() {
   function lineImage(c) {
     const bi = c.backgroundImage; if (!bi || bi === 'none' || /url\(/.test(bi)) return false;
     const sizes = String(c.backgroundSize || '').split(',').map((s) => s.trim().split(/\s+/));
-    return sizes.length > 0 && sizes.every((s) => s.length >= 2 && (/^0(%|px)?$/.test(s[0]) || /^0(%|px)?$/.test(s[1]) || (s[1].endsWith('px') && parseFloat(s[1]) <= 3) || (s[0].endsWith('px') && parseFloat(s[0]) <= 3)));
+    return sizes.length > 0 && sizes.every((s) => s.length >= 2 && (/^0(%|px)?$/.test(s[0]) || /^0(%|px)?$/.test(s[1]) || (/px$/.test(s[1]) && parseFloat(s[1]) <= 3) || (/px$/.test(s[0]) && parseFloat(s[0]) <= 3)));
   }
   const lineShows = (c) => String(c.backgroundSize || '').split(',').some((s) => { const p = s.trim().split(/\s+/); return p.length >= 2 && !/^0(%|px)?$/.test(p[0]) && !/^0(%|px)?$/.test(p[1]); });
   function shadowed(c) {
@@ -5626,7 +5626,7 @@ function lib() {
         if (isBand(r, vw) || r.left <= 2) continue;
         if (k === 'shadow' && r.height < 24) continue;
         const pe = el.parentElement;
-        if (CS(el).display.startsWith('inline') && pe && (ownText(pe) || CS(pe).display.startsWith('inline'))) continue; // a mark inside running text
+        if (/^inline/.test(CS(el).display) && pe && (ownText(pe) || /^inline/.test(CS(pe).display))) continue; // a mark inside running text
         if (!onGround(el, vw) || inScroller(el) || pinnedRight(el)) continue;
         if (Math.abs((r.left + r.right) / 2 - vw / 2) <= 3 && r.width < vw * 0.85) continue; // centred
         if (inCentred(el, vw)) continue; // a part of a centred block (the buttons under a centred heading)
@@ -5720,7 +5720,7 @@ function lib() {
       if (r.width < vw * 0.5) continue;
       const c = CS(g);
       if (!/grid/.test(c.display)) continue;
-      if ((c.gridTemplateColumns || '').split(/\s+/).filter((t) => t.endsWith('px')).length < 2) continue;
+      if ((c.gridTemplateColumns || '').split(/\s+/).filter((t) => /px$/.test(t)).length < 2) continue;
       if (!first(seen.rows, g, r)) continue;
       if (inFixed(g) || inScroller(g) || (g.parentElement && g.parentElement.closest('[data-ui], .ui[class*=ui-], [role="img"], [aria-hidden="true"]'))) continue;
       const cl = r.left + (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.borderLeftWidth) || 0);
@@ -6208,7 +6208,7 @@ function lib() {
       let L = r.left, T = r.top, Rr = r.right, Bt = r.bottom;
       if (CS(el).position !== 'static') for (const ps of ['::before', '::after']) {
         const p = getComputedStyle(el, ps); if (p.content === 'none' || p.content === 'normal' || p.position !== 'absolute') continue;
-        const px = (v) => (v.endsWith('px') ? parseFloat(v) : null), t = px(p.top), b = px(p.bottom), l = px(p.left), rr = px(p.right);
+        const px = (v) => (/px$/.test(v) ? parseFloat(v) : null), t = px(p.top), b = px(p.bottom), l = px(p.left), rr = px(p.right);
         if (t !== null && t < 0) T = Math.min(T, r.top + t); if (b !== null && b < 0) Bt = Math.max(Bt, r.bottom - b);
         if (l !== null && l < 0) L = Math.min(L, r.left + l); if (rr !== null && rr < 0) Rr = Math.max(Rr, r.right - rr);
       }
@@ -6272,7 +6272,7 @@ function lib() {
       for (const k of p.children) {
         if (SKIP.has(k.tagName)) continue;
         const q = k.getBoundingClientRect(), c = CS(k);
-        if (q.width < 60 || q.height < 80 || !shown(k, q) || c.display.startsWith('inline') || /absolute|fixed/.test(c.position)) continue;
+        if (q.width < 60 || q.height < 80 || !shown(k, q) || /^inline/.test(c.display) || /absolute|fixed/.test(c.position)) continue;
         if (!surface(k) && !k.querySelector('img, video, canvas, picture, svg, [data-ui], .ui[class*=ui-]') && q.height < 160) continue;
         kids.push({ k, q });
       }
@@ -7151,7 +7151,7 @@ function lib() {
       const cover = n / grid.length;
       // a starter's slot not filled yet (data-fx="[dealt-effect]", data-ui-load="[fragment]") draws nothing
       const slot = s.querySelector('[data-fx^="["], [data-ui-load^="["]');
-      const ph = slot ? (slot.hasAttribute('data-fx') && slot.getAttribute('data-fx').startsWith('[') ? `data-fx="${slot.getAttribute('data-fx')}"` : `data-ui-load="${slot.getAttribute('data-ui-load')}"`) : null;
+      const ph = slot ? (slot.hasAttribute('data-fx') && /^\[/.test(slot.getAttribute('data-fx')) ? `data-fx="${slot.getAttribute('data-fx')}"` : `data-ui-load="${slot.getAttribute('data-ui-load')}"`) : null;
       if (!judge) {
         // text only: no picture, icon, mock or effect of 24px or more anywhere in it
         const icon = [...s.querySelectorAll(VIS)].some((e) => { if (isSvgPart(e)) return false; const q = e.getBoundingClientRect(); return q.width >= 24 && q.height >= 24 && shown(e, q); });
@@ -7180,7 +7180,7 @@ function lib() {
     fresh(); a = extent(S[i], vw); b = extent(S[i + 1], vw); if (!a || !b) return null;
     const on = a.bottom >= 0 && a.bottom <= vh && b.top >= 0 && b.top <= vh, gap = b.top - a.bottom;
     let band = false;
-    if (on && gap >= 6) { const gA = groundAt(vw / 2, a.bottom + 2), gB = groundAt(vw / 2, b.top - 2); band = !(gA === gB || (gA.startsWith('#') && gB.startsWith('#') && cdist(rgba(gA), rgba(gB)) < 12)); }
+    if (on && gap >= 6) { const gA = groundAt(vw / 2, a.bottom + 2), gB = groundAt(vw / 2, b.top - 2); band = !(gA === gB || (/^#/.test(gA) && /^#/.test(gB) && cdist(rgba(gA), rgba(gB)) < 12)); }
     return { gap: Math.round(gap), top: Math.round(a.bottom), bottom: Math.round(b.top), on, band };
   }
   function insideMoving(list) {
@@ -7645,7 +7645,7 @@ function lib() {
     const kitCls = (e) => [...e.classList].filter((c) => !/^(span|start|end|col|row|order|is|has|js)-|^(enter|in|on|active|reveal|visible|stack)(-\d+)?$/.test(c)).sort().join('.');
     const placeOf = (e) => [...new Set([...e.querySelectorAll('[class]')].flatMap((x) => [...x.classList].filter((c) => /^(at-[\w-]+|fit|to-edge|wide)$/.test(c))))].sort().join('+');
     const groundOf = (e) => { const g = e.matches('[data-fx]') ? e : e.querySelector('[data-fx]'); if (!g) return ''; let p = g.getAttribute('data-fx-params') || ''; return fxOf(g) + (p ? ' ' + p : '') + (g.getAttribute('data-fx-palette') || ''); };
-    const fragOf = (e) => [...e.querySelectorAll(FRAG)].filter((f) => !(f.parentElement && f.parentElement.closest(FRAG))).map((f) => f.getAttribute('data-ui') || [...f.classList].filter((c) => c.startsWith('ui-')).join('.')).sort().join('+');
+    const fragOf = (e) => [...e.querySelectorAll(FRAG)].filter((f) => !(f.parentElement && f.parentElement.closest(FRAG))).map((f) => f.getAttribute('data-ui') || [...f.classList].filter((c) => /^ui-/.test(c)).join('.')).sort().join('+');
     const seenG = new Set();
     for (const p of document.body.querySelectorAll('*')) {
       if (p.children.length < 3 || inFixed(p) || p.closest(FRAG) || inChrome(p, 'footer')) continue;
@@ -7693,7 +7693,7 @@ function lib() {
         if (a.querySelector(':scope > img, :scope > picture, :scope > canvas, :scope > video')) return true;
         const lc = CS(a), q = a.getBoundingClientRect();
         // a ground drawn as a pattern (grid paper, ruling, dots: a repeating gradient or small tiles) is a box, not a picture
-        const tiled = (c) => /repeating-/.test(c.backgroundImage) || String(c.backgroundSize || '').split(',').some((s) => { const p = s.trim().split(/\s+/).map((v) => (v.endsWith('px') ? parseFloat(v) : NaN)); return p.some((v) => v > 0 && v < 80); });
+        const tiled = (c) => /repeating-/.test(c.backgroundImage) || String(c.backgroundSize || '').split(',').some((s) => { const p = s.trim().split(/\s+/).map((v) => (/px$/.test(v) ? parseFloat(v) : NaN)); return p.some((v) => v > 0 && v < 80); });
         const img = (c) => c.backgroundImage && c.backgroundImage !== 'none' && !lineImage(c) && (/url\(/.test(c.backgroundImage) || !tiled(c));
         if (img(lc) && !bordered(lc)) return true;
         // the kit's .panel: its ground with a soft vignette drawn as its ::before (ui/cards.css) reads as a lit field
@@ -8106,7 +8106,7 @@ function lib() {
     const hr = hero.getBoundingClientRect(), nr = next.getBoundingClientRect();
     // the next section's own ground counts as soon as it differs from the hero's
     let top = ext.top;
-    if (nr.top < vh - 2 && nr.top > 0 && hr.bottom > 2) { const a = groundAt(vw / 2, Math.min(vh - 1, nr.top + 3)), b = groundAt(vw / 2, Math.max(0, hr.bottom - 3)); if (a !== b && !(a.startsWith('#') && b.startsWith('#') && cdist(rgba(a), rgba(b)) < 6)) top = Math.min(top, nr.top); }
+    if (nr.top < vh - 2 && nr.top > 0 && hr.bottom > 2) { const a = groundAt(vw / 2, Math.min(vh - 1, nr.top + 3)), b = groundAt(vw / 2, Math.max(0, hr.bottom - 3)); if (a !== b && !(/^#/.test(a) && /^#/.test(b) && cdist(rgba(a), rgba(b)) < 6)) top = Math.min(top, nr.top); }
     if (top >= vh - 2) return null;
     const h = next.querySelector('h1, h2, h3');
     return { sel: sel(next), hero: sel(hero), top: Math.round(top), heroBottom: Math.round(hr.bottom), vh, text: label(h || next), id: idOf(next), doc: D({ left: 0, top, width: vw, height: Math.max(4, vh - top) }) };
@@ -8180,7 +8180,7 @@ function lib() {
   // a phone number of zeros or one repeated digit, a 555-01xx number, or 1234567
   function fakeContact(t) {
     const m = t.match(/[\w.+-]*@?\b[\w-]+\.(example|invalid|test)\b|[\w.+-]+@example\.(com|org|net)\b|\b(www\.)?example\.(com|org|net)\b/i); if (m) return m[0];
-    for (const x of t.matchAll(/(?:\+\d{1,3}[\s.-]?|\b0)\(?\d[\d\s().\-/]{5,}\d|\b(?:tel|phone|call|ring|fon|telefon|t)\.?:?\s*\(?\d[\d\s().\-/]{6,}\d|\b555[\s.-]?01\d\d\b/gi)) {
+    for (const x of t.matchAll(/(?:\+\d{1,3}[\s.\-]?|\b0)\(?\d[\d\s().\-\/]{5,}\d|\b(?:tel|phone|call|ring|fon|telefon|t)\.?:?\s*\(?\d[\d\s().\-\/]{6,}\d|\b555[\s.\-]?01\d\d\b/gi)) {
       const d = x[0].replace(/\D/g, '');
       if (d.length < 7) continue;
       if (/0{5,}/.test(d) || /(\d)\1{5,}/.test(d) || /555-?01\d\d/.test(x[0].replace(/[\s.]/g, '-')) || /5550[01]\d\d/.test(d) || /1234567|7654321/.test(d)) return x[0].trim();
@@ -8386,7 +8386,7 @@ function lib() {
         // a use scene, a close-up or the exploded view is another kind of picture: it can be a section's main visual, but it is not the object whole
         if (f.hasAttribute('data-product') && notWhole(f)) { vis.push({ el: f, key: 'X|scene', area: r.width * r.height, name: 'scene' }); continue; }
         const key = f.hasAttribute('data-product') ? 'S|' + baseOf(f.getAttribute('data-product')) : 'O|' + String(f.getAttribute('data-object') || f.getAttribute('data-print') || '').trim().toLowerCase();
-        if (key.endsWith('|')) continue;
+        if (/\|$/.test(key)) continue;
         vis.push({ el: f, key, area: r.width * r.height, name: key.slice(2) });
       }
       for (const i of document.images) {
@@ -8871,7 +8871,7 @@ function lib() {
     out.heroProduct = null;
     { const hero = S[0];
       if (hero) {
-        const pct = (v, room) => v.endsWith('%') ? parseFloat(v) / 100 * room : /^-?[\d.]+px$/.test(v) ? parseFloat(v) : v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? room : 0.5 * room;
+        const pct = (v, room) => /%$/.test(v) ? parseFloat(v) / 100 * room : /^-?[\d.]+px$/.test(v) ? parseFloat(v) : v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? room : 0.5 * room;
         let best = null;
         for (const e of hero.querySelectorAll('img, video, canvas')) {
           if (e.closest('nav, header.nav, [data-ui], .ui[class*=ui-]')) continue;
@@ -9371,7 +9371,7 @@ function copyTerms(P) {
   if (!t.category.length) {
     // "Larkmoor: electric kettles for small offices", "Osk, a ceramics studio in Porto", "Brindle | Shoe repair shop in Leeds"
     const m = String(P.title).match(/^\s*([^:|–—,-]{1,40})\s*[:|–—,-]\s*(.+)$/);
-    if (m && !m[2].startsWith('[')) {
+    if (m && !/^\[/.test(m[2])) {
       const brand = norm(m[1]);
       let what = m[2], who = '';
       const f = what.match(/^(.*?)\s+for\s+(.+)$/i); if (f) { what = f[1]; who = f[2]; }
@@ -9437,7 +9437,7 @@ function copyChecks(P) {
   // (more than two hero actions: a FAIL, told at every width in runWidth)
   if (labels.size > 10) f('copy-actions', 'WARN', null, `${labels.size} different button labels on the page (at most 10)`);
   const byHref = new Map();
-  for (const c of P.ctas) { if (!c.href || c.href.endsWith('#')) continue; const k = c.href; if (!byHref.has(k)) byHref.set(k, new Set()); byHref.get(k).add(c.label); }
+  for (const c of P.ctas) { if (!c.href || /#$/.test(c.href)) continue; const k = c.href; if (!byHref.has(k)) byHref.set(k, new Set()); byHref.get(k).add(c.label); }
   for (const [h, ls] of byHref) if (ls.size > 1) f('copy-actions', 'WARN', P.ctas.find((c) => c.href === h), `${ls.size} labels for one target ${h.replace(/^.*\/\/[^/]+/, '')}: ${[...ls].map((x) => `"${x}"`).join(', ')}`);
   for (const [k, list] of labels) { const hs = new Set(list.map((c) => c.href)); if (list.length >= 3 && hs.size >= 3 && (BANNED.has(k) || k.split(' ').length === 1)) f('copy-actions', 'WARN', list[0], `"${list[0].label}" on ${list.length} buttons that go to ${hs.size} different places`); }
   const primary = T.primary || (P.ctas.find((c) => c.where === 'nav' && c.fill) || P.ctas.find((c) => c.where === 'hero' && c.fill) || {}).label || '';
@@ -9606,7 +9606,7 @@ function moreFindings(M, PG, first, later, vw, vh, T) {
     }
     // the menu button in a fill no button of the page uses
     if (M && M.toggle) {
-      const fills = [...new Set(PG.ctas.filter((c) => c.fill && c.fill.startsWith('#')).map((c) => c.fill))];
+      const fills = [...new Set(PG.ctas.filter((c) => c.fill && /^#/.test(c.fill)).map((c) => c.fill))];
       const hx = (s) => ({ r: parseInt(s.slice(1, 3), 16), g: parseInt(s.slice(3, 5), 16), b: parseInt(s.slice(5, 7), 16) });
       const near = fills.some((f) => { const a = hx(f), b = hx(M.toggle.fill); return Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b)) <= 12; });
       if (!near && fills.length) push('button-styles', 'WARN', M.toggle, `the menu button is filled in ${M.toggle.fill}, a fill none of the page's buttons use (${fills.slice(0, 3).join(', ')}): one more button look`, { fix: 'draw the menu button as the secondary button (an outline in the ink) or as a bare icon' });
@@ -9722,7 +9722,7 @@ function lintGLSL(src) {
     // removed in GLSL ES 3.00: attribute and varying under #version 300 es fail to compile
     if (!bad && es3 && (t === 'attribute' || t === 'varying')) bad = true;
     // reserved prefixes: webgl_ and _webgl_ (WebGL), gl_ for anything that is not a built-in, and any name holding __
-    if (!bad && (/^_?webgl_/.test(t) || (/__/.test(t) && !GLSL_MACROS.has(t)) || (t.startsWith('gl_') && !GL_BUILTIN.test(t)))) bad = true;
+    if (!bad && (/^_?webgl_/.test(t) || (/__/.test(t) && !GLSL_MACROS.has(t)) || (/^gl_/.test(t) && !GL_BUILTIN.test(t)))) bad = true;
     if (!bad) return;
     // a field or a swizzle after a dot is a name too; a word inside a string is not GLSL at all
     const line = code.slice(0, m.index).split('\n').length;
@@ -10124,7 +10124,7 @@ function lostFindings(lost, have) {
     if (!t) continue;
     for (const c of t[0]) { if (!by.has(c)) by.set(c, new Set()); by.get(c).add(`${t[1]} (${l.why})`); }
   }
-  return [...by].filter(([c]) => !have.some((f) => f.check === c && f.msg.startsWith('partly measured'))).map(([check, what]) => clean({ check, sev: 'WARN', id: 0, sel: '(the page)', text: '', msg: `partly measured: ${[...what].join('; ')}`, fix: LOST_FIX }));
+  return [...by].filter(([c]) => !have.some((f) => f.check === c && /^partly measured/.test(f.msg))).map(([check, what]) => clean({ check, sev: 'WARN', id: 0, sel: '(the page)', text: '', msg: `partly measured: ${[...what].join('; ')}`, fix: LOST_FIX }));
 }
 async function safe2(errors, name, fn) { try { return await fn(); } catch (e) { lose(errors, name, e); return null; } }
 
@@ -10178,7 +10178,7 @@ function groupLike(F) {
 // past the edge, several h3s as large as the h2s, headings with no noun) is told once, with the others named
 const SAME = new Set(['placeholder', 'caption', 'proximity', 'spill', 'cut-text', 'tilt', 'button-picture', 'label-centre', 'right-edge', 'heading-scale', 'copy-headings', 'copy-buttons', 'fake-button', 'orphan', 'busy-ground', 'contrast', 'stranded-action', 'overlap-text', 'empty-visual', 'unit-break']);
 function groupSame(F) {
-  const shape = (f) => f.check === 'spill' ? (f.msg.startsWith('lies across the edge') ? 'spill|' + f.sev + '|across|' + f.sel.split(' > ').slice(0, -1).join(' > ') : 'spill|' + f.sel + '|' + f.msg) : f.check + '|' + f.sev + '|' + f.msg.replace(/"[^"]*"/g, '"*"').replace(/\(\d+ headings like it[^)]*\)/, '').replace(/\bh([1-6])\b/g, (m, d) => 'h' + 'abcdef'[d - 1]).replace(/\d+(\.\d+)?/g, '#');
+  const shape = (f) => f.check === 'spill' ? (/^lies across the edge/.test(f.msg) ? 'spill|' + f.sev + '|across|' + f.sel.split(' > ').slice(0, -1).join(' > ') : 'spill|' + f.sel + '|' + f.msg) : f.check + '|' + f.sev + '|' + f.msg.replace(/"[^"]*"/g, '"*"').replace(/\(\d+ headings like it[^)]*\)/, '').replace(/\bh([1-6])\b/g, (m, d) => 'h' + 'abcdef'[d - 1]).replace(/\d+(\.\d+)?/g, '#');
   const firsts = new Map();
   for (const f of [...F]) {
     if (!SAME.has(f.check)) continue;
@@ -11298,7 +11298,7 @@ async function narrowPass(cdp, helper, w) {
       let shot = null;
       for (const g of look.findings || []) {
         const key = g.check + '|' + g.sel; if (seen.has(key)) continue; seen.add(key);
-        const f = Object.assign(g, { sev: g.check.startsWith('fold') ? 'WARN' : g.sev });
+        const f = Object.assign(g, { sev: /^fold/.test(g.check) ? 'WARN' : g.sev });
         if (n < 6 && f.rects && f.rects.length) { shot = shot || await tab.shot(); await cropTo(helper, shot, f, look.vw, height, `narrow-${w}-${String(++n).padStart(2, '0')}-${f.check}.jpg`); }
         F.push(f);
       }

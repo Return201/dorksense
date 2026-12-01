@@ -640,7 +640,7 @@ if (!state || typeof state !== 'object' || Array.isArray(state)) state = null;
 let marker = readJson(markerFile, null), recovered = false;
 if (!marker || typeof marker !== 'object' || typeof marker.start !== 'string') {
   // build.json gone or broken mid-build: the open round state carries the build on
-  if (state && typeof state.start === 'string' && OPEN_STATES.test(state.status || '')) { marker = { ...state.marker, start: state.start }; recovered = true; }
+  if (state && typeof state.start === 'string' && OPEN_STATES.test(state.status || '')) { marker = { ...(state.marker || {}), start: state.start }; recovered = true; }
   else {
     // a marker with no start cannot be told apart from the next build's, so its rounds could never end
     if (HOOK) allow('.taste-skill/build.json is unreadable or has no start; stop allowed');

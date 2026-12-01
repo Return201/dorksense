@@ -407,7 +407,7 @@ function coverScale(el, nw, nh) {
 function positionOf(img) {
   const parts = (getComputedStyle(img).objectPosition || '50% 50%').split(/\s+/);
   const word = { left: 0, top: 0, center: 0.5, right: 1, bottom: 1 };
-  const one = s => (s in word ? word[s] : s.endsWith('%') ? clamp01(parseFloat(s) / 100) : 0.5);
+  const one = s => (s in word ? word[s] : /%$/.test(s) ? clamp01(parseFloat(s) / 100) : 0.5);
   return [one(parts[0] || '50%'), one(parts[1] || parts[0] || '50%')];
 }
 function loaded(img) {

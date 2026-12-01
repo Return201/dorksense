@@ -569,7 +569,7 @@ function groundSpec(el, fx, extra) {
   if (over) palette = fx.normalizePalette({ ...palette, ...over });
   // a seed is kept on the element, so a ground drawn again (resize, theme) is the same picture
   if (!el.dataset.fxSeed) el.dataset.fxSeed = String(Math.floor(Math.random() * 10000));
-  return { palette, params: { ...parseJSON(el.dataset.fxParams), ...extra }, seed: el.dataset.fxSeed };
+  return { palette, params: { ...(parseJSON(el.dataset.fxParams) || {}), ...(extra || {}) }, seed: el.dataset.fxSeed };
 }
 function unground(el) { if (el.__fx) { try { el.__fx.destroy(); } catch { /* gone */ } } }
 
@@ -646,7 +646,7 @@ function nextBake() {
 }
 function pump() {
   if (!bakeBusy) bakeBusy = (async () => {
-    null;                   // every ground the same scroll brought near is queued before one is picked
+    await null;                   // every ground the same scroll brought near is queued before one is picked
     while (bakeQueue.length) {
       const [el, fx, st] = nextBake();
       try { await bakeOne(el, fx, st); } catch (e) { console.warn('ui: ground', e); }

@@ -48,7 +48,7 @@ export default function init(root, opts = {}) {
       if (fxCtl) { fxCtl.setPalette(orbPalette()); return; }
       fxCtl = await fxMod.default.mount(orb, 'orb-sphere', {
         palette: orbPalette(),
-        params: { size: 0.5, rim: 0.7, glow: 0.12, stars: 46, innerContrast: 0.6, speed: 0.06, pulse: 0, calm: 0, orbX: 0.5, orbY: 0.5, ...opts.orbParams },
+        params: { size: 0.5, rim: 0.7, glow: 0.12, stars: 46, innerContrast: 0.6, speed: 0.06, pulse: 0, calm: 0, orbX: 0.5, orbY: 0.5, ...(opts.orbParams || {}) },
         seed: 12,
       });
       if (!alive || n !== want) { fxCtl.destroy(); fxCtl = null; return; }

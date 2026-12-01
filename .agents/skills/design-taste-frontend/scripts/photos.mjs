@@ -784,7 +784,7 @@ function fileUrl(p, w) {
     if (!/^\d+$/.test(String(p.id))) throw new Error('not a library frame id');
     const x = Math.min(w, p.width || w); return `https://picsum.photos/id/${p.id}/${x}/${Math.round(x / p.ratio)}`;
   }
-  if (!String(p.url || '').startsWith('https://upload.wikimedia.org/')) throw new Error('not a Commons file');
+  if (!/^https:\/\/upload\.wikimedia\.org\//.test(String(p.url || ''))) throw new Error('not a Commons file');
   if (!p.width || w >= p.width) return p.url;
   const m = /\/commons\/(\w\/\w\w)\/([^/?]+)$/.exec(p.url);
   return m ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${m[1]}/${m[2]}/${w}px-${m[2]}` : p.url;

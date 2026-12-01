@@ -942,7 +942,7 @@ export const poolInfo = () => ({ live: pool.live.size, waiting: pool.waiting.len
 */
 export function definePrint(def) {
   const params = { ...COMMON_PARAMS };
-  for (const [k, v] of Object.entries(def.params || {})) params[k] = { ...params[k], ...v };
+  for (const [k, v] of Object.entries(def.params || {})) params[k] = { ...(params[k] || {}), ...v };
   const place = def.place || {};
   return {
     id: def.id,

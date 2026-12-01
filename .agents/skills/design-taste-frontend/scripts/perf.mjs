@@ -257,7 +257,7 @@ function analyse(m, W, timed, glRun, load) {
   const rows = [], add = (name, value, verdict, note = '') => rows.push({ name, value, verdict, note });
   const busy = load > 50;
   add('host CPU load (before/after)', load + ' %', busy ? 'WARN' : 'PASS', busy ? 'busy host: timing verdicts capped at WARN, rerun when idle' : '');
-  const own = m.reqs.filter(r => !/^(data|chrome|blob):/.test(r.url) && !r.url.endsWith('/favicon.ico'));
+  const own = m.reqs.filter(r => !/^(data|chrome|blob):/.test(r.url) && !/\/favicon\.ico$/.test(r.url));
   const by = {};
   own.forEach(r => {
     const t = { Script: 'js', Stylesheet: 'css', Image: 'img', Font: 'font', Document: 'html', Media: 'media' }[r.type] || 'other';

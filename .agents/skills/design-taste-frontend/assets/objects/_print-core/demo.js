@@ -21,7 +21,7 @@ export async function demo(obj, base) {
   let meta = {};
   try { meta = await (await fetch(new URL('./meta.json', base))).json(); } catch (_) { /* the page still works */ }
   let paper = PAPERS[q.get('paper')] ? q.get('paper') : (meta.demo?.paper || 'light');
-  const params = { ...meta.demo?.params };
+  const params = { ...(meta.demo?.params || {}) };
   for (const [k, v] of q) if (k in obj.params) params[k] = v;
   // a phone's tall stage: the object's width sets its size, so it takes more of the width
   if (!q.has('size') && !q.has('place') && innerWidth < innerHeight * 0.8) params.size = Math.min(0.96, (obj.params.size?.default ?? 0.78) * 1.22);

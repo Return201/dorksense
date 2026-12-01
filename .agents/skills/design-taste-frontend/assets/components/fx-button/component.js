@@ -20,7 +20,7 @@ export default function init(root) {
     const pal = edge
       ? { ...accentPalette(page, { min: 1, lift: 0.14 }), bg: color.mix(page.accent, page.bg, 0.15) }
       : { ...ap, bg: ap.accent };
-    const params = edge ? paramsOf(btn) : { ...FILL, ...paramsOf(btn) };
+    const params = edge ? paramsOf(btn) : { ...FILL, ...(paramsOf(btn) || {}) };
     let ctrl = null, pending = null, dead = false, pauseT = 0, freeT = 0;
     const lit = () => btn.classList.contains('is-lit');
     const ensure = () => {

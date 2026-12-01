@@ -61,7 +61,7 @@ export async function demo(object, opts = {}) {
 
   const ctrls = [...document.querySelectorAll('.frame')].map(el => {
     const p = byKey[el.dataset.key];
-    const params = { focusX: p.focus[0], focusY: p.focus[1], ...opts.params, ...(opts.per || {})[p.key], ...extra };
+    const params = { focusX: p.focus[0], focusY: p.focus[1], ...(opts.params || {}), ...((opts.per || {})[p.key] || {}), ...extra };
     const c = object.mount(el, { palette: fx.readPalette(el), src: new URL(p.file, import.meta.url).href, params });
     c.key = p.key;
     return c;

@@ -640,7 +640,7 @@ export function resolveSpec(spec, { scene, color } = {}) {
   if (scene && !sc) throw new Error(`product-render: ${spec.id}: no scene "${scene}" (${Object.keys(spec.scenes || {}).join(', ') || 'none'})`);
   const cw = color ? colorOf(spec, color) : null;
   if (!sc && !cw?.materials) return spec;
-  const out = { ...spec, materials: { ...spec.materials, ...sc?.materials, ...cw?.materials } };
+  const out = { ...spec, materials: { ...(spec.materials || {}), ...(sc?.materials || {}), ...(cw?.materials || {}) } };
   if (sc) {
     const hide = [].concat(sc.hide || []);
     let props = [...expandProps(sc.props), ...(sc.parts || [])];
@@ -1032,7 +1032,7 @@ export function build(spec0, { base, view, scene, color, grounds } = {}) {
   obj.mount0 = mount0;
   if (fit) return obj;   // a view is mounted by mountProduct (below), which decides the turn, the still and the colour
   obj.mount = (el, opts = {}) => {
-    const given = { ...opts.params };
+    const given = { ...(opts.params || {}) };
     const phone = HAS_DOM && (matchMedia('(max-width: 700px)').matches || matchMedia('(pointer: coarse)').matches);
     if (given.turn == null && (phone || turning.size)) given.turn = 0;
     if (spec.turn?.mode === 'still' && given.turn == null) given.turn = 0;
@@ -1145,7 +1145,7 @@ const stats = HAS_DOM ? (window.__tpProduct = window.__tpProduct || { stills: 0,
 
 export function mountProduct(product, el, opts = {}) {
   const spec = product.spec;
-  const given = { ...opts.params };
+  const given = { ...(opts.params || {}) };
   if (opts.fit === false || opts.place === 'legacy') return product.legacy().mount(el, { ...opts, place: opts.place === 'legacy' ? 'hero' : opts.place });
   const st = {
     view: opts.view || (given.angle != null ? { angle: given.angle, elev: given.elev ?? spec.camera?.elev ?? 12 } : 'three-quarter'),

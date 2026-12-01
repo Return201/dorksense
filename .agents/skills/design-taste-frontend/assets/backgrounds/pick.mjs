@@ -44,7 +44,7 @@ const DARK = new Set(['horizon', 'deep', 'photo']);
 export function roleOf(id) {
   if (/^(nav|footer)/.test(id)) return null;
   if (/^(hero-photo|photo-band|media-band|closing-photo|closing-band)$/.test(id)) return 'own';
-  if (id.startsWith('hero')) return 'hero';
+  if (/^hero/.test(id)) return 'hero';
   if (/^(closing|close)/.test(id)) return 'close';
   if (/^(quote|stat|logo|customer-proof|press)/.test(id)) return 'proof';
   return 'body';

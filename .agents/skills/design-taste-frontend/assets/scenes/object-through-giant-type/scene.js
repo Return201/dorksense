@@ -29,7 +29,7 @@ export default function mount(root, opts = {}) {
   const quote = root.querySelector('.ott__quote'), lines = [...root.querySelectorAll('.ott__line')], objectEl = root.querySelector('.ott__object'), host = root.querySelector('.ott__host'), credit = root.querySelector('.ott__credit');
   if (!quote || !lines.length || !objectEl) { root.classList.add('sc', 'is-rest'); return { destroy() {} }; }
   let obj = null;
-  if (opts.object && host) obj = attachPrint(host, { object: opts.object, effect: opts.effect, params: { shadow: 0, ...opts.params } });
+  if (opts.object && host) obj = attachPrint(host, { object: opts.object, effect: opts.effect, params: { shadow: 0, ...(opts.params || {}) } });
   const halves = lines.map(l => [...l.querySelectorAll('.ott__half')]);
   let geo = null, liveNow = false, nearNow = false;
   const wake = () => { if (obj && liveNow && nearNow) obj.wake(); };
