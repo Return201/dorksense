@@ -10,7 +10,9 @@ async function createTestRouter() {
       { path: '/', component: DorksenseHome },
       { path: '/circuit', component: { template: '<div>circuit</div>' } },
       { path: '/synth', component: { template: '<div>synth</div>' } },
+      { path: '/mono-os', component: { template: '<div>mono-os</div>' } },
       { path: '/ticket', component: { template: '<div>ticket</div>' } },
+      { path: '/foundry', component: { template: '<div>foundry</div>' } },
     ],
   })
   await router.push('/')
@@ -55,6 +57,10 @@ describe('DorksenseHome', () => {
     expect(restoredCards).toHaveLength(4)
     const synthLink = wrapper.get('#vault article a[href="/synth"]')
     expect(synthLink.attributes('href')).toBe('/synth')
+    const monoOsLink = wrapper.get('#vault article a[href="/mono-os"]')
+    expect(monoOsLink.attributes('href')).toBe('/mono-os')
+    const foundryLink = wrapper.get('#vault article a[href="/foundry"]')
+    expect(foundryLink.attributes('href')).toBe('/foundry')
     restoredCards.forEach((card) => {
       expect(card.classes()).not.toContain('ds-reveal')
     })

@@ -23,10 +23,22 @@ const router = createRouter({
       meta: { title: 'dorksense // 浏览器音乐合成器玩具' },
     },
     {
+      path: '/mono-os',
+      name: 'mono-os',
+      component: () => import('@/views/MonoOsView.vue'),
+      meta: { title: 'dorksense // 反模板企业级组件系统' },
+    },
+    {
       path: '/ticket',
       name: 'ticket',
       component: () => import('@/views/HyperTicketView.vue'),
       meta: { title: 'dorksense // 地下音乐节撕票' },
+    },
+    {
+      path: '/foundry',
+      name: 'foundry',
+      component: () => import('@/views/TypeFoundryView.vue'),
+      meta: { title: 'dorksense // 可变字体动态海报商店' },
     },
     {
       path: '/:pathMatch(.*)*',

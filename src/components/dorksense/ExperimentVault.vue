@@ -84,6 +84,9 @@ const works: Experiment[] = [
     ],
     swatches: ['#1B4DFF', '#FFE100', '#0B0B0D', '#00F0A8'],
     artType: 'mono',
+    route: '/mono-os',
+    routeLabel: '反模板企业级组件系统',
+    routeIcon: '⊞',
   },
   {
     id: 'w3',
@@ -131,6 +134,9 @@ const works: Experiment[] = [
     ],
     swatches: ['#FF3D8B', '#D8FF00', '#0B0B0D', '#F5F2E8'],
     artType: 'type',
+    route: '/foundry',
+    routeLabel: '可变字体动态海报商店',
+    routeIcon: 'Aa',
   },
 ]
 
