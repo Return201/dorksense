@@ -39,8 +39,12 @@ function closeMobile() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 border-b-[3px] border-[#0B0B0D] bg-[#F5F2E8]/95 backdrop-blur-xs">
-    <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
+  <header
+    class="sticky top-0 z-50 border-b-[3px] border-[#0B0B0D] bg-[#F5F2E8]/95 backdrop-blur-xs"
+  >
+    <div
+      class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
+    >
       <!-- Brand stamp (clickable color easter egg) -->
       <div class="flex items-center gap-3">
         <button
@@ -50,15 +54,18 @@ function closeMobile() {
           :class="[logoSwatches[swatchIndex]?.bg, logoSwatches[swatchIndex]?.text]"
           @click="cycleLogoColor"
         >
-          <span class="inline-block h-3 w-3 border-2 border-current bg-current/20" aria-hidden="true" />
+          <span
+            class="inline-block h-3 w-3 border-2 border-current bg-current/20"
+            aria-hidden="true"
+          />
           <span>dorksense</span>
         </button>
 
-        <span
+        <!-- <span
           class="hidden border-2 border-[#0B0B0D] bg-[#0B0B0D] px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#D8FF00] xl:inline-block"
         >
           ISSUE 026 // RAW
-        </span>
+        </span> -->
       </div>
 
       <!-- Desktop nav links -->
