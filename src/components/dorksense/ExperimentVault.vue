@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 type Category = 'ALL' | 'INTERACTION' | 'BRANDING' | 'SYSTEMS' | 'AUDIO/TOYS'
 
@@ -19,6 +20,8 @@ interface Experiment {
   metrics: { label: string; value: string }[]
   swatches: string[]
   artType: 'synth' | 'mono' | 'ticket' | 'type'
+  route?: string
+  routeLabel?: string
 }
 
 const categories: { key: Category; label: string }[] = [
@@ -95,6 +98,8 @@ const works: Experiment[] = [
     ],
     swatches: ['#00F0A8', '#FF3D00', '#0B0B0D', '#F5F2E8'],
     artType: 'ticket',
+    route: '/ticket',
+    routeLabel: '地下音乐节撕票',
   },
   {
     id: 'w4',
@@ -187,7 +192,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
           </div>
 
           <!-- Custom Generative Neo-Brutalist Artwork Thumbnail -->
-          <div class="relative h-56 overflow-hidden border-b-[3px] border-[#0B0B0D] bg-[#0B0B0D] p-5 sm:h-64">
+          <component
+            :is="work.route ? RouterLink : 'div'"
+            :to="work.route"
+            class="relative block h-56 overflow-hidden border-b-[3px] border-[#0B0B0D] bg-[#0B0B0D] p-5 sm:h-64"
+            :aria-label="work.route ? `进入${work.routeLabel}独立交互页面` : undefined"
+          >
             <!-- Art 1: Synth -->
             <svg v-if="work.artType === 'synth'" viewBox="0 0 420 200" class="h-full w-full" aria-hidden="true">
               <rect x="4" y="4" width="412" height="192" fill="#D8FF00" stroke="#0B0B0D" stroke-width="5" />
@@ -265,9 +275,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
             <span
               class="brutal-box-sm absolute right-4 bottom-4 bg-[#D8FF00] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#0B0B0D] transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105"
             >
-              INSPECT CASE ↗
+              {{ work.route ? `进入${work.routeLabel} ↗` : 'INSPECT CASE ↗' }}
             </span>
-          </div>
+          </component>
 
           <!-- Content Body -->
           <div class="flex flex-1 flex-col justify-between p-6">
@@ -294,14 +304,24 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
                 />
               </div>
 
-              <button
-                type="button"
-                class="brutal-btn cursor-pointer px-4 py-2 font-mono text-xs font-extrabold tracking-wider text-[#0B0B0D]"
-                :class="work.accentBg"
-                @click="selectedWork = work"
-              >
-                打开实验档案 →
-              </button>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <RouterLink
+                  v-if="work.route"
+                  :to="work.route"
+                  class="brutal-btn inline-flex items-center gap-1.5 bg-[#0B0B0D] px-4 py-2 font-mono text-xs font-extrabold tracking-wider text-[#D8FF00]"
+                >
+                  <span>✂ {{ work.routeLabel }} ↗</span>
+                </RouterLink>
+
+                <button
+                  type="button"
+                  class="brutal-btn cursor-pointer px-4 py-2 font-mono text-xs font-extrabold tracking-wider text-[#0B0B0D]"
+                  :class="work.accentBg"
+                  @click="selectedWork = work"
+                >
+                  打开实验档案 →
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -384,6 +404,17 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
                   ✓ {{ d }}
                 </span>
               </div>
+            </div>
+
+            <!-- Live Experience Entry (when standalone interactive route exists) -->
+            <div v-if="selectedWork.route" class="mt-7 border-t-[3px] border-[#0B0B0D] pt-5">
+              <RouterLink
+                :to="selectedWork.route"
+                class="brutal-btn inline-flex items-center gap-2 bg-[#0B0B0D] px-5 py-3 font-mono text-xs font-extrabold tracking-wider text-[#D8FF00]"
+                @click="selectedWork = null"
+              >
+                <span>✂ 进入「{{ selectedWork.routeLabel }}」独立交互页面 ↗</span>
+              </RouterLink>
             </div>
           </div>
         </div>

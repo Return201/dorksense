@@ -9,6 +9,7 @@ async function createTestRouter() {
     routes: [
       { path: '/', component: DorksenseHome },
       { path: '/circuit', component: { template: '<div>circuit</div>' } },
+      { path: '/ticket', component: { template: '<div>ticket</div>' } },
     ],
   })
   await router.push('/')
@@ -45,6 +46,8 @@ describe('DorksenseHome', () => {
     await interactionBtn!.trigger('click')
     expect(wrapper.findAll('#vault article')).toHaveLength(1)
     expect(wrapper.get('#vault article').text()).toContain('HYPER-TICKET ENGINE')
+    const ticketLink = wrapper.get('#vault article a[href="/ticket"]')
+    expect(ticketLink.attributes('href')).toBe('/ticket')
 
     await allBtn!.trigger('click')
     const restoredCards = wrapper.findAll('#vault article')

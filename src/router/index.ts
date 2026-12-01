@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { title: 'dorksense // CIRCUIT LAB' },
     },
     {
+      path: '/ticket',
+      name: 'ticket',
+      component: () => import('@/views/HyperTicketView.vue'),
+      meta: { title: 'dorksense // 地下音乐节撕票' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },
