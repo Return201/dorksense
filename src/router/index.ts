@@ -20,7 +20,7 @@ const router = createRouter({
       path: '/synth',
       name: 'synth',
       component: () => import('@/views/KineticSynthView.vue'),
-      meta: { title: 'dorksense // 浏览器物理合成器玩具' },
+      meta: { title: 'dorksense // 浏览器音乐合成器玩具' },
     },
     {
       path: '/ticket',

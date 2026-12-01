@@ -89,21 +89,31 @@ function formatMs(val: number): string {
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="border-2 border-[#0B0B0D] bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tracking-widest text-[#D8FF00]">
+              <span
+                class="border-2 border-[#0B0B0D] bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tracking-widest text-[#D8FF00]"
+              >
                 EXP-01 // AUDIO / TOYS
               </span>
-              <span class="border-2 border-[#0B0B0D] bg-[#F5F2E8] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#0B0B0D]">
+              <span
+                class="border-2 border-[#0B0B0D] bg-[#F5F2E8] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#0B0B0D]"
+              >
                 WEB AUDIO SYNTH ENGINE
               </span>
-              <span class="border-2 border-[#0B0B0D] bg-[#00F0A8] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#0B0B0D]">
+              <span
+                class="border-2 border-[#0B0B0D] bg-[#00F0A8] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#0B0B0D]"
+              >
                 SPRING PHYSICS CONTROLS
               </span>
             </div>
 
-            <h1 class="mt-3 font-['Syne','Archivo_Black',sans-serif] text-3xl leading-[0.95] font-extrabold tracking-tight text-[#0B0B0D] sm:text-5xl">
+            <h1
+              class="mt-3 font-['Syne','Archivo_Black',sans-serif] text-3xl leading-[0.95] font-extrabold tracking-tight text-[#0B0B0D] sm:text-5xl"
+            >
               KINETIC SYNTH 09
-              <span class="mt-1 block font-sans text-lg font-extrabold tracking-normal text-[#0B0B0D]/85 sm:ml-3 sm:inline sm:text-2xl">
-                浏览器物理合成器玩具
+              <span
+                class="mt-1 block font-sans text-lg font-extrabold tracking-normal text-[#0B0B0D]/85 sm:ml-3 sm:inline sm:text-2xl"
+              >
+                浏览器音乐合成器玩具
               </span>
             </h1>
           </div>
@@ -143,7 +153,9 @@ function formatMs(val: number): string {
           aria-label="模块化旋钮与包络推子面板"
         >
           <!-- Module 01: VCO + Waveform Selector -->
-          <div class="grid gap-4 border-b-[3px] border-[#0B0B0D] pb-4 md:grid-cols-12 md:items-center">
+          <div
+            class="grid gap-4 border-b-[3px] border-[#0B0B0D] pb-4 md:grid-cols-12 md:items-center"
+          >
             <div class="md:col-span-6">
               <div class="mb-2 font-mono text-[10px] font-extrabold tracking-widest text-[#FF3D00]">
                 01 // VCO OSCILLATOR 振荡器波形
@@ -225,7 +237,9 @@ function formatMs(val: number): string {
           <div class="grid gap-5 md:grid-cols-12 md:items-center">
             <!-- VCF & Drive & Delay Knobs -->
             <div class="md:col-span-7">
-              <div class="mb-2.5 font-mono text-[10px] font-extrabold tracking-widest text-[#1B4DFF]">
+              <div
+                class="mb-2.5 font-mono text-[10px] font-extrabold tracking-widest text-[#1B4DFF]"
+              >
                 02 // VCF FILTER · DRIVE · ECHO 滤波与空间
               </div>
               <div class="grid grid-cols-2 gap-y-4 sm:grid-cols-4">
@@ -284,8 +298,12 @@ function formatMs(val: number): string {
             </div>
 
             <!-- ADSR Spring Faders -->
-            <div class="border-t-[3px] border-[#0B0B0D] pt-4 md:col-span-5 md:border-t-0 md:border-l-[3px] md:pt-0 md:pl-5">
-              <div class="mb-2.5 font-mono text-[10px] font-extrabold tracking-widest text-[#0B0B0D]">
+            <div
+              class="border-t-[3px] border-[#0B0B0D] pt-4 md:col-span-5 md:border-t-0 md:border-l-[3px] md:pt-0 md:pl-5"
+            >
+              <div
+                class="mb-2.5 font-mono text-[10px] font-extrabold tracking-widest text-[#0B0B0D]"
+              >
                 03 // ADSR ENVELOPE 弹簧推子
               </div>
               <div class="flex items-end justify-between gap-2">
@@ -385,13 +403,10 @@ function formatMs(val: number): string {
       <div
         class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 font-mono text-xs font-extrabold sm:px-6 lg:px-10"
       >
-        <div>DORKSENSE // EXP-01 · KINETIC SYNTH 09 浏览器物理合成器玩具</div>
+        <div>DORKSENSE // EXP-01 · KINETIC SYNTH 09 浏览器音乐合成器玩具</div>
         <div class="flex flex-wrap items-center gap-3">
           <a href="#synth-top" class="underline underline-offset-4">返回顶部 ↑</a>
-          <RouterLink
-            to="/"
-            class="brutal-btn bg-[#0B0B0D] px-3.5 py-1.5 text-[#D8FF00]"
-          >
+          <RouterLink to="/" class="brutal-btn bg-[#0B0B0D] px-3.5 py-1.5 text-[#D8FF00]">
             ← 返回 DORKSENSE 主页
           </RouterLink>
         </div>

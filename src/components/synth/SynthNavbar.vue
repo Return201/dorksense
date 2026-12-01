@@ -19,7 +19,9 @@ defineEmits<{
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 border-b-[3px] border-[#0B0B0D] bg-[#F5F2E8]/95 backdrop-blur-xs">
+  <header
+    class="sticky top-0 z-50 border-b-[3px] border-[#0B0B0D] bg-[#F5F2E8]/95 backdrop-blur-xs"
+  >
     <div
       class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-10"
     >
@@ -35,7 +37,7 @@ defineEmits<{
         <span
           class="border-2 border-[#0B0B0D] bg-[#0B0B0D] px-2.5 py-1 font-mono text-[11px] font-extrabold tracking-widest text-[#D8FF00] sm:text-xs"
         >
-          KINETIC SYNTH 09 // 浏览器物理合成器玩具
+          KINETIC SYNTH 09 // 浏览器音乐合成器玩具
         </span>
       </div>
 
@@ -70,11 +72,7 @@ defineEmits<{
           <span
             class="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-[#0B0B0D]"
             :class="
-              muted
-                ? 'bg-[#FF3D00]'
-                : isPlaying || audioReady
-                  ? 'bg-[#00F0A8]'
-                  : 'bg-[#FFE100]'
+              muted ? 'bg-[#FF3D00]' : isPlaying || audioReady ? 'bg-[#00F0A8]' : 'bg-[#FFE100]'
             "
           />
           <span>{{ muted ? 'MUTED' : audioReady ? 'AUDIO LIVE' : 'STANDBY' }}</span>

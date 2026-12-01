@@ -25,7 +25,7 @@ describe('KineticSynthView', () => {
     })
 
     expect(wrapper.text()).toContain('KINETIC SYNTH 09')
-    expect(wrapper.text()).toContain('浏览器物理合成器玩具')
+    expect(wrapper.text()).toContain('浏览器音乐合成器玩具')
     expect(wrapper.text()).toContain('CRT SCOPE')
 
     // 1. Switch preset to RAW LEAD
