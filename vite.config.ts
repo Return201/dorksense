@@ -6,7 +6,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  base: './',
+  base: '/dorksense/',
   plugins: [vue(), vueJsx(), tailwindcss(), vueDevTools()],
   resolve: {
     alias: {
