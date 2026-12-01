@@ -1,0 +1,62 @@
+name: Deploy Vue3 to GitHub Pages
+
+on:
+  push:
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # 关键：必须先安装 pnpm，才能让 setup-node 的 pnpm 缓存生效
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9        # 建议与你本地 pnpm -v 保持一致
+          # 如果 package.json 里有 "packageManager": "pnpm@9.x.x" 字段，可以删掉 version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+          cache: 'pnpm'    # ✅ 改为 pnpm 缓存
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile   # ✅ 等价于 npm ci
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Copy index.html to 404.html for SPA routing
+        run: cp dist/index.html dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: './dist'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
