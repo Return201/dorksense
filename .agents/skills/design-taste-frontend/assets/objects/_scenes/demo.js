@@ -45,7 +45,7 @@ export default async function demo(obj, cfg) {
     ${credits.length ? `<footer class="credits" id="credits">${creditsLine(credits)}</footer>` : '<footer class="credits" aria-hidden="true"></footer>'}
   </main>`;
 
-  const slots = [{ el: document.querySelector('[data-obj="hero"]'), ...(cfg.hero || {}) },
+  const slots = [{ el: document.querySelector('[data-obj="hero"]'), ...cfg.hero },
     ...(cfg.cards || []).map((c, i) => ({ el: document.querySelector(`[data-obj="card${i}"]`), ...c }))];
   const paletteFor = (s, p) => (s.surface ? { ...p, bg: p.surface, surface: p.bg } : p);
   let ctrls = [];

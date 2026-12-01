@@ -1017,7 +1017,7 @@ function Program(E, speed) {
       const ed = E[e];
       const d = clamp((ed.len + ed.c) / (205 * speed), 0.55, 2.3);
       const hitT = d * unease(ed.len / (ed.len + ed.c));
-      F.push({ e, t0: at, dur: d, dir, hitT, hit: dir > 0 ? ed.to : ed.from, ...(extra || {}) });
+      F.push({ e, t0: at, dur: d, dir, hitT, hit: dir > 0 ? ed.to : ed.from, ...extra });
       return at + hitT;
     },
     step(list, stagger = 0.12, dwell = 0.2) {
@@ -1037,7 +1037,7 @@ function Program(E, speed) {
       Pr.t = end;
       return Pr;
     },
-    ping(id, extra) { F.push({ e: -1, t0: Pr.t, dur: 0.01, dir: 1, hitT: 0, hit: id, ...(extra || {}) }); return Pr; },
+    ping(id, extra) { F.push({ e: -1, t0: Pr.t, dur: 0.01, dir: 1, hitT: 0, hit: id, ...extra }); return Pr; },
     wait(sec) { Pr.t += sec; return Pr; },
   };
   return Pr;
@@ -1679,7 +1679,7 @@ async function auto(root = document, opts = {}) {
 
 // resolves when every icon asked for so far has loaded (or fallen back to its letter)
 function ready() {
-  return Promise.all([...iconCache.values()]).then(() => new Promise(r => requestAnimationFrame(() => r())));
+  return Promise.all(iconCache.values()).then(() => new Promise(r => requestAnimationFrame(() => r())));
 }
 
 const api = { mount, auto, presets, ready, instances, version: '1.2.0' };

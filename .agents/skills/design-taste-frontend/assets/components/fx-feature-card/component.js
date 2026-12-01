@@ -230,7 +230,7 @@ export default function init(root) {
   root.querySelectorAll('.cx-feat__panel').forEach(panel => {
     const id = panel.dataset.cxEffect || 'painterly-landscape';
     const ground = groundPalette(page, id, panel.dataset.cxScene);
-    const params = { ...(GROUNDS[id] || {}), ...(paramsOf(panel) || {}), speed: 0, drift: 0 };
+    const params = { ...GROUNDS[id], ...paramsOf(panel), speed: 0, drift: 0 };
     // the ground never moves: drawn once, kept as a picture, its context freed
     b.add(still(panel, id, { palette: ground, seed: panel.dataset.cxSeed, params }));
     const loop = SCRIPTS[panel.dataset.cxLoop];

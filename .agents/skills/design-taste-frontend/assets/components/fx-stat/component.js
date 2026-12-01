@@ -17,7 +17,7 @@ export default function init(root) {
   b.add(() => root.classList.remove('cx-stat--fade'));
   if (light) return b;
   root.querySelectorAll('[data-cx-fill]').forEach(el => {
-    const params = { ...tuned(PARAMS, el.dataset.cxFill), ...(paramsOf(el) || {}), speed: 0 };
+    const params = { ...tuned(PARAMS, el.dataset.cxFill), ...paramsOf(el), speed: 0 };
     b.add(fill(el, el.dataset.cxFill, { still: true, seed: el.dataset.cxSeed, params }));
   });
   return b;

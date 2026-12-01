@@ -9,6 +9,7 @@ async function createTestRouter() {
     routes: [
       { path: '/', component: DorksenseHome },
       { path: '/circuit', component: { template: '<div>circuit</div>' } },
+      { path: '/synth', component: { template: '<div>synth</div>' } },
       { path: '/ticket', component: { template: '<div>ticket</div>' } },
     ],
   })
@@ -52,6 +53,8 @@ describe('DorksenseHome', () => {
     await allBtn!.trigger('click')
     const restoredCards = wrapper.findAll('#vault article')
     expect(restoredCards).toHaveLength(4)
+    const synthLink = wrapper.get('#vault article a[href="/synth"]')
+    expect(synthLink.attributes('href')).toBe('/synth')
     restoredCards.forEach((card) => {
       expect(card.classes()).not.toContain('ds-reveal')
     })

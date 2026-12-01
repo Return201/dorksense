@@ -22,6 +22,7 @@ interface Experiment {
   artType: 'synth' | 'mono' | 'ticket' | 'type'
   route?: string
   routeLabel?: string
+  routeIcon?: string
 }
 
 const categories: { key: Category; label: string }[] = [
@@ -56,6 +57,9 @@ const works: Experiment[] = [
     ],
     swatches: ['#D8FF00', '#0B0B0D', '#FF3D00', '#F5F2E8'],
     artType: 'synth',
+    route: '/synth',
+    routeLabel: '浏览器物理合成器玩具',
+    routeIcon: '🎛',
   },
   {
     id: 'w2',
@@ -100,6 +104,7 @@ const works: Experiment[] = [
     artType: 'ticket',
     route: '/ticket',
     routeLabel: '地下音乐节撕票',
+    routeIcon: '✂',
   },
   {
     id: 'w4',
@@ -310,7 +315,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
                   :to="work.route"
                   class="brutal-btn inline-flex items-center gap-1.5 bg-[#0B0B0D] px-4 py-2 font-mono text-xs font-extrabold tracking-wider text-[#D8FF00]"
                 >
-                  <span>✂ {{ work.routeLabel }} ↗</span>
+                  <span>{{ work.routeIcon ?? '↗' }} {{ work.routeLabel }} ↗</span>
                 </RouterLink>
 
                 <button
@@ -413,7 +418,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
                 class="brutal-btn inline-flex items-center gap-2 bg-[#0B0B0D] px-5 py-3 font-mono text-xs font-extrabold tracking-wider text-[#D8FF00]"
                 @click="selectedWork = null"
               >
-                <span>✂ 进入「{{ selectedWork.routeLabel }}」独立交互页面 ↗</span>
+                <span>{{ selectedWork.routeIcon ?? '↗' }} 进入「{{ selectedWork.routeLabel }}」独立交互页面 ↗</span>
               </RouterLink>
             </div>
           </div>

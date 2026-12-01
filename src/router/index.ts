@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { title: 'dorksense // CIRCUIT LAB' },
     },
     {
+      path: '/synth',
+      name: 'synth',
+      component: () => import('@/views/KineticSynthView.vue'),
+      meta: { title: 'dorksense // 浏览器物理合成器玩具' },
+    },
+    {
       path: '/ticket',
       name: 'ticket',
       component: () => import('@/views/HyperTicketView.vue'),

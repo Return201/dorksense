@@ -50,12 +50,13 @@ function pickStageAndScroll(id: StageId) {
     :class="
       uvMode
         ? 'border-[#D8FF00] bg-[#0B0B0D] text-[#F5F2E8]'
-        : 'border-[#0B0B0D] bg-[#0B0B0D] text-[#F5F2E8]'
+        : 'bg-grid-paper border-[#0B0B0D] bg-[#F5F2E8] text-[#0B0B0D]'
     "
   >
     <!-- Layer 0: Parallax Halftone + Giant Architectural Backdrop Type -->
     <div
-      class="bg-halftone-light pointer-events-none absolute inset-0 opacity-45"
+      class="pointer-events-none absolute inset-0 transition-opacity duration-300"
+      :class="uvMode ? 'bg-halftone-light opacity-45' : 'bg-halftone opacity-25'"
       aria-hidden="true"
     />
     <div
@@ -64,9 +65,9 @@ function pickStageAndScroll(id: StageId) {
       :style="{ transform: `translate3d(0, ${backdropOffsetY}px, 0)` }"
     >
       <div
-        class="font-['Syne','Archivo_Black',sans-serif] text-[18vw] leading-[0.82] font-extrabold tracking-tighter whitespace-nowrap"
+        class="font-['Syne','Archivo_Black',sans-serif] text-[18vw] leading-[0.82] font-extrabold tracking-tighter whitespace-nowrap transition-colors duration-300"
         :style="{
-          color: uvMode ? 'rgba(216,255,0,0.11)' : 'rgba(245,242,232,0.06)',
+          color: uvMode ? 'rgba(216,255,0,0.12)' : 'rgba(11,11,13,0.06)',
         }"
       >
         SUB-BASS // 026
@@ -75,7 +76,12 @@ function pickStageAndScroll(id: StageId) {
 
     <!-- Layer 1: Opposing Scroll-Scrubbed Fluorescent Ticker Strips -->
     <div
-      class="pointer-events-none relative z-10 border-b-[3px] border-[#0B0B0D] bg-[#D8FF00] py-2 text-[#0B0B0D]"
+      class="pointer-events-none relative z-10 border-b-[3px] py-2 transition-colors duration-300"
+      :class="
+        uvMode
+          ? 'border-[#0B0B0D] bg-[#D8FF00] text-[#0B0B0D]'
+          : 'border-[#0B0B0D] bg-[#0B0B0D] text-[#D8FF00]'
+      "
       aria-hidden="true"
     >
       <div
@@ -97,18 +103,47 @@ function pickStageAndScroll(id: StageId) {
             <span class="brutal-box-sm inline-block bg-[#00F0A8] px-3 py-1 font-mono text-xs font-extrabold tracking-widest text-[#0B0B0D]">
               EXP-03 // UNDERGROUND SOUND LAB
             </span>
-            <span class="border-2 border-[#D8FF00] bg-[#0B0B0D] px-2.5 py-1 font-mono text-xs font-bold text-[#D8FF00]">
+            <span
+              class="border-2 px-2.5 py-1 font-mono text-xs font-bold transition-colors duration-300"
+              :class="
+                uvMode
+                  ? 'border-[#D8FF00] bg-[#0B0B0D] text-[#D8FF00]'
+                  : 'border-[#0B0B0D] bg-[#0B0B0D] text-[#D8FF00]'
+              "
+            >
               EDITION {{ serial }}
             </span>
           </div>
 
-          <h1 class="mt-6 font-['Syne','Archivo_Black','Noto_Sans_SC',sans-serif] text-5xl leading-[0.94] font-extrabold tracking-tight text-[#F5F2E8] sm:text-6xl xl:text-7xl">
+          <h1
+            class="mt-6 font-['Syne','Archivo_Black','Noto_Sans_SC',sans-serif] text-5xl leading-[0.98] font-extrabold tracking-tight transition-colors duration-300 sm:text-6xl xl:text-7xl"
+            :class="uvMode ? 'text-[#F5F2E8]' : 'text-[#0B0B0D]'"
+          >
             地下音乐节
-            <span class="mt-2 block text-[#D8FF00]">撕票交互官网</span>
+            <span
+              class="mt-2.5 inline-block transition-colors duration-300"
+              :class="
+                uvMode
+                  ? 'block text-[#D8FF00]'
+                  : 'border-[3px] border-[#0B0B0D] bg-[#0B0B0D] px-3 py-1 text-[#D8FF00] shadow-[6px_6px_0_#00F0A8]'
+              "
+            >
+              撕票交互官网
+            </span>
           </h1>
 
-          <p class="mt-6 max-w-xl border-l-4 border-[#00F0A8] pl-4 text-base leading-relaxed font-medium text-[#F5F2E8]/90 sm:text-lg">
-            把数字票务做成<strong class="font-extrabold text-[#D8FF00]">可撕拉、可盖章、带滚动视差</strong>的限量版荧光纸票体验。
+          <p
+            class="mt-6 max-w-xl border-l-4 pl-4 text-base leading-relaxed font-medium transition-colors duration-300 sm:text-lg"
+            :class="
+              uvMode
+                ? 'border-[#00F0A8] text-[#F5F2E8]/90'
+                : 'border-[#0B0B0D] text-[#0B0B0D]/90'
+            "
+          >
+            把数字票务做成<strong
+              class="font-extrabold transition-colors duration-300"
+              :class="uvMode ? 'text-[#D8FF00]' : 'bg-[#D8FF00] px-1 text-[#0B0B0D]'"
+            >可撕拉、可盖章、带滚动视差</strong>的限量版荧光纸票体验。
             向下滚动感受多层视差入场，并在票务台亲手挑选荧光特种纸、加盖地下音乐节油墨章、沿锯齿线撕下你的专属存根。
           </p>
 
@@ -128,7 +163,7 @@ function pickStageAndScroll(id: StageId) {
               :class="
                 uvMode
                   ? 'bg-[#00F0A8] text-[#0B0B0D]'
-                  : 'bg-[#17171B] text-[#F5F2E8] hover:bg-[#FF3D00]'
+                  : 'bg-[#0B0B0D] text-[#D8FF00] hover:bg-[#FF3D00] hover:text-[#F5F2E8]'
               "
               @click="emit('toggleUv')"
             >
@@ -138,17 +173,72 @@ function pickStageAndScroll(id: StageId) {
 
           <!-- Hard Festival Specs -->
           <dl class="mt-9 grid max-w-lg grid-cols-3 gap-3 font-mono">
-            <div class="border-2 border-[#F5F2E8]/25 bg-[#141418] p-3">
-              <dt class="text-[10px] font-bold tracking-widest text-[#F5F2E8]/60">DATE // 场次</dt>
-              <dd class="mt-1 text-sm font-extrabold text-[#D8FF00]">2026.12.19</dd>
+            <div
+              class="p-3 transition-colors duration-300"
+              :class="
+                uvMode
+                  ? 'border-2 border-[#F5F2E8]/25 bg-[#141418]'
+                  : 'brutal-box-sm bg-[#EDE8D5]'
+              "
+            >
+              <dt
+                class="text-[10px] font-bold tracking-widest"
+                :class="uvMode ? 'text-[#F5F2E8]/60' : 'text-[#0B0B0D]/65'"
+              >
+                DATE // 场次
+              </dt>
+              <dd
+                class="mt-1 text-sm font-extrabold"
+                :class="uvMode ? 'text-[#D8FF00]' : 'text-[#0B0B0D]'"
+              >
+                2026.12.19
+              </dd>
             </div>
-            <div class="border-2 border-[#F5F2E8]/25 bg-[#141418] p-3">
-              <dt class="text-[10px] font-bold tracking-widest text-[#F5F2E8]/60">PAPER // 纸基</dt>
-              <dd class="mt-1 text-sm font-extrabold text-[#00F0A8]">{{ paper.paperCode }}</dd>
+            <div
+              class="p-3 transition-colors duration-300"
+              :class="
+                uvMode
+                  ? 'border-2 border-[#F5F2E8]/25 bg-[#141418]'
+                  : 'brutal-box-sm bg-[#EDE8D5]'
+              "
+            >
+              <dt
+                class="text-[10px] font-bold tracking-widest"
+                :class="uvMode ? 'text-[#F5F2E8]/60' : 'text-[#0B0B0D]/65'"
+              >
+                PAPER // 纸基
+              </dt>
+              <dd
+                class="mt-1 text-sm font-extrabold"
+                :class="uvMode ? 'text-[#00F0A8]' : 'text-[#1B4DFF]'"
+              >
+                {{ paper.paperCode }}
+              </dd>
             </div>
-            <div class="border-2 border-[#F5F2E8]/25 bg-[#141418] p-3">
-              <dt class="text-[10px] font-bold tracking-widest text-[#F5F2E8]/60">STATUS // 票态</dt>
-              <dd class="mt-1 text-sm font-extrabold" :class="isTorn ? 'text-[#FF3D00]' : 'text-[#FFE100]'">
+            <div
+              class="p-3 transition-colors duration-300"
+              :class="
+                uvMode
+                  ? 'border-2 border-[#F5F2E8]/25 bg-[#141418]'
+                  : 'brutal-box-sm bg-[#EDE8D5]'
+              "
+            >
+              <dt
+                class="text-[10px] font-bold tracking-widest"
+                :class="uvMode ? 'text-[#F5F2E8]/60' : 'text-[#0B0B0D]/65'"
+              >
+                STATUS // 票态
+              </dt>
+              <dd
+                class="mt-1 text-sm font-extrabold"
+                :class="
+                  isTorn
+                    ? 'text-[#FF3D00]'
+                    : uvMode
+                      ? 'text-[#FFE100]'
+                      : 'text-[#0B0B0D]'
+                "
+              >
                 {{ isTorn ? '已撕票核验' : `待撕 · ${stampCount}章` }}
               </dd>
             </div>
@@ -165,7 +255,12 @@ function pickStageAndScroll(id: StageId) {
           >
             <!-- Parallax depth shadow plate behind ticket -->
             <div
-              class="pointer-events-none absolute -inset-3 border-[3px] border-[#00F0A8] bg-[#00F0A8]/10"
+              class="pointer-events-none absolute -inset-3 border-[3px] transition-colors duration-300"
+              :class="
+                uvMode
+                  ? 'border-[#00F0A8] bg-[#00F0A8]/10'
+                  : 'border-[#0B0B0D] bg-[#0B0B0D]/8'
+              "
               aria-hidden="true"
               :style="{
                 transform: `translate3d(${Math.round(depthDelta * 14)}px, ${Math.round(depthDelta * 18)}px, 0)`,
@@ -176,12 +271,12 @@ function pickStageAndScroll(id: StageId) {
             <div class="relative flex items-stretch">
               <!-- Specimen Main Body -->
               <div
-                class="relative flex-1 border-[3px] border-[#0B0B0D] p-5 text-[#0B0B0D] shadow-[8px_8px_0_#00F0A8] transition-colors duration-300 sm:p-6"
+                class="relative flex-1 border-[3px] p-5 transition-colors duration-300 sm:p-6"
                 :style="{
                   backgroundColor: uvMode ? '#121216' : paper.bg,
                   color: uvMode ? paper.bg : paper.ink,
                   borderColor: uvMode ? paper.bg : '#0B0B0D',
-                  boxShadow: uvMode ? `0 0 28px ${paper.uvGlow}` : '8px 8px 0 #00F0A8',
+                  boxShadow: uvMode ? `0 0 28px ${paper.uvGlow}` : '8px 8px 0 #0B0B0D',
                 }"
               >
                 <div class="flex items-center justify-between border-b-2 border-current pb-2.5 font-mono text-[11px] font-extrabold">
@@ -225,6 +320,7 @@ function pickStageAndScroll(id: StageId) {
                   backgroundColor: uvMode ? '#18181F' : paper.bg,
                   color: uvMode ? paper.bg : paper.ink,
                   borderColor: uvMode ? paper.bg : '#0B0B0D',
+                  boxShadow: uvMode ? `0 0 18px ${paper.uvGlow}` : '8px 8px 0 #0B0B0D',
                   transform: isTorn
                     ? 'translate3d(20px, 10px, 0) rotate(12deg)'
                     : `translate3d(${stubTeaseX}px, ${Math.round(stubTeaseX * 0.3)}px, 0) rotate(${stubTeaseRotate}deg)`,
@@ -255,8 +351,19 @@ function pickStageAndScroll(id: StageId) {
       <!-- Parallax Staggered Stage Selector Cards -->
       <div class="mt-14">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-extrabold">
-          <span class="text-[#D8FF00]">SELECT FESTIVAL STAGE // 点击舞台直接绑定到你的荧光纸票</span>
-          <span class="text-[#F5F2E8]/60">SCROLL DEPTH ACTIVE ↕</span>
+          <span
+            class="transition-colors duration-300"
+            :class="
+              uvMode
+                ? 'text-[#D8FF00]'
+                : 'border-2 border-[#0B0B0D] bg-[#D8FF00] px-2.5 py-0.5 text-[#0B0B0D]'
+            "
+          >
+            SELECT FESTIVAL STAGE // 点击舞台直接绑定到你的荧光纸票
+          </span>
+          <span :class="uvMode ? 'text-[#F5F2E8]/60' : 'text-[#0B0B0D]/70'">
+            SCROLL DEPTH ACTIVE ↕
+          </span>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -267,8 +374,12 @@ function pickStageAndScroll(id: StageId) {
             class="brutal-card-hover group cursor-pointer border-[3px] p-4 text-left transition-colors"
             :class="
               stage.id === item.id
-                ? 'border-[#D8FF00] bg-[#D8FF00] text-[#0B0B0D] shadow-[6px_6px_0_#00F0A8]'
-                : 'border-[#F5F2E8]/35 bg-[#141418] text-[#F5F2E8] hover:border-[#00F0A8]'
+                ? uvMode
+                  ? 'border-[#D8FF00] bg-[#D8FF00] text-[#0B0B0D] shadow-[6px_6px_0_#00F0A8]'
+                  : 'border-[#0B0B0D] bg-[#0B0B0D] text-[#D8FF00] shadow-[6px_6px_0_#FF3D00]'
+                : uvMode
+                  ? 'border-[#F5F2E8]/35 bg-[#141418] text-[#F5F2E8] hover:border-[#00F0A8]'
+                  : 'border-[#0B0B0D] bg-[#EDE8D5] text-[#0B0B0D] shadow-[5px_5px_0_#0B0B0D] hover:bg-[#D8FF00]'
             "
             :style="{
               transform: `translate3d(0, ${Math.round(depthDelta * (idx % 2 === 0 ? -10 : 12))}px, 0)`,
@@ -277,10 +388,11 @@ function pickStageAndScroll(id: StageId) {
           >
             <div class="flex items-center justify-between font-mono text-[11px] font-extrabold">
               <span
-                class="px-1.5 py-0.5"
+                class="border border-[#0B0B0D] px-1.5 py-0.5"
                 :style="{
-                  backgroundColor: stage.id === item.id ? '#0B0B0D' : item.badgeColor,
-                  color: stage.id === item.id ? '#D8FF00' : '#0B0B0D',
+                  backgroundColor:
+                    stage.id === item.id ? (uvMode ? '#0B0B0D' : '#D8FF00') : item.badgeColor,
+                  color: stage.id === item.id ? (uvMode ? '#D8FF00' : '#0B0B0D') : '#0B0B0D',
                 }"
               >
                 {{ item.code }}

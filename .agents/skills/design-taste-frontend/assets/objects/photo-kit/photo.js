@@ -107,7 +107,7 @@ export function bestSrc(img) {
   let best = img.getAttribute('src') ? img.src : img.currentSrc, bw = 0;
   for (const part of (img.getAttribute('srcset') || '').split(',')) {
     const [u, d] = part.trim().split(/\s+/);
-    const w = d && /w$/.test(d) ? parseFloat(d) : 0;
+    const w = d && d.endsWith('w') ? parseFloat(d) : 0;
     if (u && w > bw && w <= 2400) { bw = w; best = new URL(u, document.baseURI).href; }
   }
   return best || img.currentSrc || img.src;
@@ -508,7 +508,7 @@ export function glslLint(src) {
       const w = m[0], field = ln[m.index - 1] === '.', at = `line ${i + 1}: `;
       if (GLSL_RESERVED.has(w)) out.push(at + `"${w}" is reserved in GLSL ES`);
       else if (w.includes('__')) out.push(at + `"${w}": a double underscore is reserved`);
-      else if (/^gl_/.test(w) && !/^gl_(FragCoord|FragColor|FragData|FrontFacing|PointCoord|Position|PointSize|Max\w+)$/.test(w)) out.push(at + `"${w}": the gl_ prefix is reserved`);
+      else if (w.startsWith('gl_') && !/^gl_(FragCoord|FragColor|FragData|FrontFacing|PointCoord|Position|PointSize|Max\w+)$/.test(w)) out.push(at + `"${w}": the gl_ prefix is reserved`);
       else if (field && GLSL_NEVER_NAMES.has(w)) out.push(at + `".${w}": a keyword is never a field`);
     }
     // a qualifier or keyword declared as a name: "float flat", "vec3 smooth = ..."

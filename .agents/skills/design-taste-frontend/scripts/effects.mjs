@@ -337,7 +337,7 @@ async function publish(a) {
       if (PUBLISH_SKIP.some(re => re.test(rel))) continue;
       // effects: only the runtime, the index and the effects it lists
       if (part === 'effects' && !/^effects\/(fx\.js|pick\.js|index\.json|[a-z0-9-]+\/effect\.js)$/.test(rel)) continue;
-      if (part === 'effects' && /\/effect\.js$/.test(rel) && !idx.effects.some(e => rel === `effects/${e.id}/effect.js`)) continue;
+      if (part === 'effects' && rel.endsWith('/effect.js') && !idx.effects.some(e => rel === `effects/${e.id}/effect.js`)) continue;
       put(rel, fs.readFileSync(path.join(ASSETS, rel)));
     }
   }

@@ -228,7 +228,7 @@ const VIRTUE_MACHINE = /\b(runs?|running|hums?|closes?|shuts?|opens?|spins?|turn
 const VIRTUE_SELF = /^(team|service|staff|approach|process|brand|company|studio|design|support|people|tone|voice|work|product|app|software|advice|prices?|pricing|way|style|we|i)$/i;
 const VIRTUE_PLACE = /\b(the|a|this|that|its|their|each|every|our)\s+([a-z-]+)(\s+[a-z-]+)?\s+(is|are|stays?|gets?|was|were|feels?|remains?|keeps?|lies|lie|turns?|goes|go|falls?)\s+(\w+\s+)?$/i;
 function virtueLiteral(w, after, before) {
-  if (/ly$/.test(w)) return VIRTUE_MACHINE.test(before);
+  if (w.endsWith('ly')) return VIRTUE_MACHINE.test(before);
   if (!VIRTUE_LIT_WORDS.has(w)) return false;
   if (VIRTUE_THING.test(after)) return true;
   const p = before.match(VIRTUE_PLACE);
@@ -349,7 +349,7 @@ function lintRead(R, isHtml) {
   // ---- punctuation
   const emd = (prose.match(/—/g) || []).length;
   if (emd > 2) add('WARN', 'copy-em-dash', emd, `${emd} em dashes in the body (budget 2)`, 'use a comma, a colon, parentheses or a full stop where each is natural');
-  const bang = [...body.filter((b) => b.includes('!') && /[a-z]/i.test(b))];
+  const bang = body.filter((b) => b.includes('!') && /[a-z]/i.test(b));
   if (bang.length) add('WARN', 'copy-exclaim', bang, `${bang.length} line${bang.length > 1 ? 's' : ''} with an exclamation mark`, 'end on a full stop: copy.md bans exclamation marks');
 
   // ---- numbers in strips, markers, labels

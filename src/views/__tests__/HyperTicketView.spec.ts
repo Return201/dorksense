@@ -89,10 +89,14 @@ describe('HyperTicketView', () => {
     await undoBtn!.trigger('click')
     expect(wrapper.findAll('[data-placed-stamp]')).toHaveLength(1)
 
-    // 3. Toggle UV Blacklight mode and verify hidden UV security layer appears
+    // 3. Toggle UV Blacklight mode and verify hero + hidden UV security layer switch light/dark themes
+    const heroSection = wrapper.get('#ticket-hero')
+    expect(heroSection.classes()).toContain('bg-[#F5F2E8]')
+
     const uvBtn = wrapper.findAll('header button').find((b) => b.text().includes('UV 黑光'))
     expect(uvBtn).toBeDefined()
     await uvBtn!.trigger('click')
+    expect(heroSection.classes()).toContain('bg-[#0B0B0D]')
     expect(wrapper.text()).toContain('UV VERIFIED // 026')
 
     // 4. Test pointer drag-to-tear: partial drag springs back, full drag detaches stub

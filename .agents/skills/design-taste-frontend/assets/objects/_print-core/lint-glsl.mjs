@@ -29,7 +29,7 @@ const report = (name, problems) => {
 
 if (!files.length) {
   // every object, the sources exactly as print3d.js builds them
-  const dirs = fs.readdirSync(path.join(here, '..')).filter(d => /^print-/.test(d) && fs.existsSync(path.join(here, '..', d, 'object.js')));
+  const dirs = fs.readdirSync(path.join(here, '..')).filter(d => d.startsWith('print-') && fs.existsSync(path.join(here, '..', d, 'object.js')));
   for (const d of dirs) {
     const obj = (await import(pathToFileURL(path.join(here, '..', d, 'object.js')).href)).default;
     const s = obj.source();

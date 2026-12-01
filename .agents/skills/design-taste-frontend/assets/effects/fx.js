@@ -273,7 +273,7 @@ const FOCAL_BY_ID = {
 };
 export function compose(effect, given, seed) {
   const schema = effect.params || {};
-  const g = { ...(given || {}) };
+  const g = { ...given };
   const has = k => g[k] != null && g[k] !== '';
   const r = rng(`compose:${effect.id}:${seed}`);
   if (schema.calmX && schema.calmY && !has('calmX') && !has('calmY')) {
@@ -281,7 +281,7 @@ export function compose(effect, given, seed) {
     g.calmX = Math.min(1, Math.max(0, x + (r() - 0.5) * 0.08));
     g.calmY = Math.min(1, Math.max(0, y + (r() - 0.5) * 0.08));
   }
-  const focal = { ...FOCAL, ...(FOCAL_BY_ID[effect.id] || {}) };
+  const focal = { ...FOCAL, ...FOCAL_BY_ID[effect.id] };
   for (const [k, [lo, hi]] of Object.entries(focal)) {
     if (schema[k] && !has(k)) g[k] = lo + r() * (hi - lo);
   }
